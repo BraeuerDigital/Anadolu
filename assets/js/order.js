@@ -286,7 +286,7 @@ export function initOrder() {
     if((kebap || cats.has('burger')) && !hasFries && !cats.has('menue')) suggestions.push('32');
     if(hasMain && !cats.has('dessert')) suggestions.push(pizza ? '147' : '148');
     const options = suggestions.filter(no=>!qty.has(no) && dish(no)?.price!=null).slice(0,3);
-    upsellEl.innerHTML = group(pizza ? 'Passt zu deiner Ofenauswahl' : kebap ? 'Zum Fladenbrot & vom Grill' : 'Dazu passt', options);
+    upsellEl.innerHTML = group(pizza ? 'Für deine Ofengerichte' : kebap ? 'Passt zu deiner Auswahl' : 'Dazu passt', options);
     upsellEl.hidden = !options.length;
   }
   upsellEl.addEventListener('click', async (e) => {
@@ -378,7 +378,7 @@ export function initOrder() {
         <li><span>${it.qty} ×</span><span>${escapeHtml(dish(it.no).label)}${it.note.trim() ? `<small>Wunsch: ${escapeHtml(it.note.trim())}</small>` : ''}</span><b>${lineSum(it)}</b></li>`).join('')}
       </ul>
       ${pfandSum() ? `<p class="ticket__pfand"><span>Pfand</span><b>${money.format(pfandSum())}</b></p>` : ''}
-      <p class="ticket__sum"><span>Summe${pfandSum() ? ' inkl. Pfand' : ''}</span><b>${money.format(totalSum())}</b></p>
+      <p class="ticket__sum"><span>${delivery() ? "Warenwert" : "Summe"}${pfandSum() ? ' inkl. Pfand' : ''}</span><b>${money.format(totalSum())}</b></p>
       ${openPrices() ? '<p class="ticket__tbd">Zzgl. Gerichte mit „Preis folgt“. Den Preis bestätigen wir dir.</p>' : ''}
       <dl class="ticket__meta">
         <div><dt>${delivery() ? "Lieferort" : "Abholung"}</dt><dd>${escapeHtml(delivery() ? place.value.trim() : slot ? slot.label : 'bitte absprechen')}</dd></div>
@@ -429,7 +429,7 @@ export function initOrder() {
     sendBtn.hidden = step !== 3 || !statusText().open;
     copyBtn.hidden = step !== 3;
     $('.order__body').scrollTop = 0;
-    (step === 2 ? timeEl : step === 3 ? (sendBtn.hidden ? copyBtn : sendBtn) : null)?.focus({ preventScroll: true });
+    (step === 2 ? (delivery() ? place : timeEl) : step === 3 ? (sendBtn.hidden ? copyBtn : sendBtn) : null)?.focus({ preventScroll: true });
   }
 
   place.addEventListener('input',()=>place.setCustomValidity(''));

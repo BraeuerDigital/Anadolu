@@ -809,3 +809,19 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
   .hero[data-hero] [data-price] {font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){.hero[data-hero] .stack * {transition:none!important;animation:none!important}}
+
+@media(min-width:1100px){
+  .hero[data-hero] .hero__kicker [data-status] {display:none}
+  .hero[data-hero] .hero__kicker:after {content:" · Wilhelm-Schussen-Straße 20"}
+}
+.hero[data-hero] .pick small {color:#ffd39e;font-size:.74rem;white-space:nowrap}
+.stack:not(.is-wrap) .wrap-fill {display:block;position:absolute;overflow:hidden;left:8%;top:24%;width:76%;aspect-ratio:3;opacity:0;pointer-events:none}
+.hero[data-hero] .hero__stage {grid-template-columns:100%}
+.hero[data-hero] .hero__stage .hero__photo {justify-self:center}
+@media(max-width:900px){
+ .hero[data-hero] .hero__stage {height:clamp(12rem,32svh,25rem)}
+ .hero[data-hero] .hero__stage:after {bottom:1%;text-shadow:0 1px 3px #000}
+ .hero[data-hero] .hero__photo {width:min(101vw,52svh,39rem)}
+ .hero[data-hero] .hero__kicker {letter-spacing:.025em;line-height:1.45}
+}
+@media(min-width:1100px){.hero[data-hero] .mobile-status{display:none}}

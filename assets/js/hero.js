@@ -58,6 +58,14 @@ export async function initHero() {
     hero.querySelectorAll('[data-sum-text]').forEach((el) => { el.textContent = `${parts.join(', ')} · ${sauces}`; });
     const no = matchDish(s);
     const d = menu?.get(no);
+    const basePrice = menu?.get(matchDish({...s, extras:[]}))?.price;
+    const cheesePrice = menu?.get(matchDish({...s, extras:['kaese']}))?.price;
+    const cheese = form.querySelector('label[for=b-extra-kaese]');
+    if (cheese && cheesePrice > basePrice) {
+      let delta = cheese.querySelector('small');
+      if(!delta) { delta=document.createElement('small'); cheese.append(delta); }
+      delta.textContent = '+' + money.format(cheesePrice-basePrice);
+    }
     form.querySelector('[data-price]').textContent = d ? money.format(d.price) : '';
     form.querySelector('[data-tab="sossen"]').textContent = 'Soßen ' + s.sauces.length + '/3';
     form.querySelectorAll('input[name=sauce]').forEach(x=> x.disabled = !x.checked && s.sauces.length >= 3);
@@ -118,23 +126,31 @@ export async function initHero() {
   function syncPhoto() {
     const s = read();
     const roll = s.base === 'duerum';
-    if (roll) buildWrap();
+    const meatChange = last && s.meat !== last.meat;
+    if (roll || meatChange) buildWrap();
     const swap = last && last.base !== s.base;
     stack.classList.toggle('is-wrap',roll);
     const active = new Set([...s.veg,...s.extras,...s.sauces]);
     const fullness = Math.min(1,(s.veg.length+s.extras.length*1.15+s.sauces.length*.4)/8);
     stack.style.setProperty('--full',fullness);
     for(const [m,img] of Object.entries(els.base)) img.classList.toggle('is-on',!roll && s.meat===m);
-    if(roll) {
+    if(roll || meatChange) {
       filling.firstChild.style.top = ({hack:'0%',haehnchen:'-100%',falafel:'-200%'})[s.meat];
-      if (swap || last?.meat !== s.meat) fall(filling);
+      if (swap || meatChange) {
+        fall(filling);
+        // Das Brot-Foto enthält die fertige Füllung. Das fallende Stück
+        // verschwindet beim Auftreffen hinter den vorderen Zutaten.
+        if (!roll && !reduced) filling.animate([
+          {opacity:1},{opacity:1,offset:.60},{opacity:0}
+        ],{duration:480});
+      }
     }
     let count = 0;
     for(const k of pcfg.order) {
       const el = els.layer[k], want = active.has(k), prev = el.classList.contains('is-on');
       const [x,y,w,h] = pcfg.layers[k];
       const lift = fullness * (roll ? .105 : .063) * (1-y);
-      const box = roll ? [.09+x*.85, .19+y*.65-lift,w*.85,h*.65] : [x,y+.026-lift,w,h];
+      const box = roll ? [.09+x*.85, .26+y*.57-lift,w*.85,h*.57] : [x,y+.026-lift,w,h];
       box.forEach((v,i)=>el.style.setProperty('--'+'xywh'[i],v));
       el.classList.toggle('is-on',want);
       if (want && (!prev || swap)) fall(el, (swap || !last) ? 160 + count++ * 85 : 0);
@@ -216,10 +232,10 @@ export async function initHero() {
   function setDone(on, announce) {
     clearTimeout(doneT);
     form.inert = on; hero.classList.toggle('is-done', on);
-    // Foto: beim Fertigstellen etwas näher, mehr Dampf
+
 
     if (!on) { done.hidden = true; done.classList.remove('is-in');  return; }
-    // Karte erscheint, wenn die Animation steht
+
     const wait = 0;
     doneT = setTimeout(() => {
       done.hidden = false;
