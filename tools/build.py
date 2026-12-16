@@ -29,7 +29,7 @@ PAGES = {
 }
 NAV = [
     ('', 'start', 'Start', 'konzept-doener', 'Das Feuer'),
-    ('speisekarte/', 'speisekarte', 'Speisekarte', 'pizza-salami', 'Über 150 Gerichte'),
+    ('speisekarte/', 'speisekarte', 'Speisekarte', 'pizza-salami', '147 Speisen &amp; 8 Getränke'),
     ('ueber-uns/', 'ueber-uns', 'Über uns', 'gastraum', 'Der Laden'),
     ('kontakt/', 'kontakt', 'Kontakt', 'aussen-nacht', 'Wilhelm-Schussen-Straße 20'),
 ]
@@ -114,11 +114,12 @@ def hours_summary():
 
 
 def header(root, page):
+    current = ' aria-current="page"'
     links = ''.join(
-        f'<a href="{root}{href}"{" aria-current=\"page\"" if key == page else ""}>{name}</a>'
+        f'<a href="{root}{href}"{current if key == page else ""}>{name}</a>'
         for href, key, name, _, _ in NAV[1:])
     tiles = ''.join(
-        f'<li class="navi__tile" style="--k:{i}"><a href="{root}{href}"{" aria-current=\"page\"" if key == page else ""}>'
+        f'<li class="navi__tile" style="--k:{i}"><a href="{root}{href}"{current if key == page else ""}>'
         f'{pic(img, "", "(min-width: 900px) 25vw, 50vw", "navi__img", root=root)}'
         f'<span class="navi__name">{name}</span><span class="navi__sub">{sub}</span></a></li>'
         for i, (href, key, name, img, sub) in enumerate(NAV))
@@ -137,9 +138,10 @@ def header(root, page):
   <nav class="navi__inner" aria-label="Seiten">
     <ul class="navi__tiles">{tiles}</ul>
     <div class="navi__foot">
+      <a href="{root}impressum/">Impressum</a> <a href="{root}datenschutz/">Datenschutz</a>
       <a href="tel:{SITE["phoneIntl"]}">{icon("phone")} {SITE["phone"]}</a>
       <span>{icon("pin")} {SITE["street"]}, {SITE["zip"]} {SITE["city"]}</span>
-      <button type="button" class="link" data-order-open>{icon("wa")} Per WhatsApp bestellen</button>
+      <button type="button" class="link" data-order-open>{icon("bag")} Warenkorb</button>
     </div>
   </nav>
 </div>'''
@@ -163,7 +165,7 @@ def footer(root, page):
     <section class="foot__col" aria-labelledby="f-kontakt">
       <h2 class="foot__h" id="f-kontakt">Bestellen</h2>
       <p><a class="foot__big" href="tel:{SITE["phoneIntl"]}">{SITE["phone"]}</a></p>
-      <p><button type="button" class="foot__link" data-order-open>{icon("wa")} Per WhatsApp bestellen</button></p>
+      <p><button type="button" class="foot__link" data-order-open>{icon("bag")} Warenkorb</button></p>
     </section>
     <nav class="foot__col" aria-label="Fußzeile">
       <h2 class="foot__h">Seiten</h2>
@@ -178,7 +180,7 @@ def footer(root, page):
   </div>
   <a class="foot__mark" href="{root}" aria-label="Anadolu Kebap – zur Startseite">{logo(root, "foot__logo")}</a>
   <p class="foot__legal"><span>© {datetime.date.today().year} {SITE["fullName"]}</span><span>Ohne Cookies, ohne Tracking.</span>
-    <a class="credit" href="https://optimiert.digital" target="_blank" rel="noopener"><span class="credit__by">Webauftritt by</span> <span class="credit__name">optimiert<i>.</i>digital</span>{icon("arrow-ur")}</a></p>
+    <a class="credit" href="https://braeuer.digital/" target="_blank" rel="noopener"><span class="credit__by">Webauftritt by</span> <span class="credit__name">Bräuer<i>.</i>Digital</span>{icon("arrow-ur")}</a></p>
 </footer>'''
 
 
@@ -190,8 +192,8 @@ def order_dialog(root, page):
       <button class="order__close" type="button" data-order-close aria-label="Bestellung schließen">{icon("close")}</button>
       <ol class="order__steps">
         <li data-dot="1"><span>Auswählen</span></li>
-        <li data-dot="2"><span>Abholzeit</span></li>
-        <li data-dot="3"><span>Absenden</span></li>
+        <li data-dot="2"><span>Details</span></li>
+        <li data-dot="3"><span>Prüfen</span></li>
       </ol>
     </header>
     <div class="order__body">
@@ -200,6 +202,11 @@ def order_dialog(root, page):
         <p><b>Wir haben gerade geschlossen.</b></p>
       </div>
       <section class="order__panel" data-panel="1" aria-label="Auswählen">
+        <fieldset class="service-choice"><legend class="visually-hidden">Wie möchtest du dein Essen bekommen?</legend>
+          <label><input type="radio" name="service" value="pickup" checked>Abholung</label>
+          <label><input type="radio" name="service" value="delivery">Lieferung</label>
+        </fieldset>
+        <p class="service-info" data-service-info>Zum Abholen in der Wilhelm-Schussen-Straße 20. Bitte telefonisch bestätigen lassen.</p>
         <ul class="lines" data-lines></ul>
         <div class="upsell" data-upsell hidden></div>
         <div class="order__empty" data-empty hidden>
@@ -208,17 +215,22 @@ def order_dialog(root, page):
           <a class="btn btn--fire" href="{root}speisekarte/">Zur Speisekarte</a>
         </div>
       </section>
-      <section class="order__panel" data-panel="2" aria-label="Abholzeit und Name" hidden>
+      <section class="order__panel" data-panel="2" aria-label="Details zur Anfrage" hidden>
         <form class="order__form" novalidate>
+          <div class="field" data-delivery hidden>
+            <label for="o-place">Lieferort oder PLZ</label>
+            <input id="o-place" maxlength="60" autocomplete="address-level2" placeholder="z. B. Bad Schussenried" data-place>
+            <p class="field__hint">Bitte kläre Liefergebiet, Mindestbestellwert, Kosten, genaue Adresse und Zeit am Telefon.</p>
+          </div>
           <div class="field">
-            <label for="o-time">Abholzeit</label>
+            <label for="o-time">Gewünschte Abholzeit</label>
             <select id="o-time" data-time></select>
             <p class="field__hint" data-time-hint hidden></p>
           </div>
           <div class="field">
             <label for="o-name">Vorname</label>
             <input id="o-name" type="text" autocomplete="given-name" maxlength="40" required aria-describedby="o-name-hint o-name-err" data-name>
-            <p class="field__hint" id="o-name-hint">Damit wir die Bestellung beim Abholen zuordnen können.</p>
+            <p class="field__hint" id="o-name-hint">Für deinen persönlichen Bestellzettel.</p>
             <p class="field__error" id="o-name-err" data-name-error hidden>Bitte gib deinen Vornamen an.</p>
           </div>
           <div class="field">
@@ -229,13 +241,9 @@ def order_dialog(root, page):
         </form>
       </section>
       <section class="order__panel" data-panel="3" aria-label="Bestellzettel" hidden>
-        <div class="ticket" data-ticket></div>
-        <p class="order__note">So geht die Nachricht an Anadolu Kebap. Angekommen ist sie erst, wenn du sie in WhatsApp abschickst. Bezahlt wird beim Abholen.</p>
-        <div class="order__sent" data-sent hidden>
-          <h3 tabindex="-1">Fast geschafft</h3>
-          <p>Tippe in WhatsApp noch auf Senden. Hat sich WhatsApp nicht geöffnet? <a data-retry target="_blank" rel="noopener">Nochmal versuchen</a></p>
-          <button class="order__reset" type="button" data-reset>Neue Bestellung beginnen</button>
-        </div>
+        <p data-service-note></p><div class="ticket" data-ticket></div>
+        <p class="order__note">Dein Zettel bleibt bei dir. Ruf uns an und gib deine Auswahl durch. Erst nach Rücksprache können wir deine Anfrage bestätigen.</p>
+        <button class="order__reset" type="button" data-reset>Bestellzettel leeren</button>
       </section>
     </div>
     <footer class="order__foot">
@@ -244,8 +252,8 @@ def order_dialog(root, page):
       <div class="order__nav">
         <button class="btn btn--ghost" type="button" data-back hidden>Zurück</button>
         <button class="btn btn--ghost" type="button" data-edit hidden>Ändern</button>
-        <button class="btn btn--fire" type="button" data-next>Weiter zur Abholzeit</button>
-        <a class="btn btn--wa" data-send target="_blank" rel="noopener" hidden>{icon("wa")} Per WhatsApp senden</a>
+        <button class="btn btn--fire" type="button" data-next>Weiter zu den Details</button>
+        <a class="btn btn--fire" data-send hidden>{icon("phone")} Anrufen</a>
       </div>
       <button class="order__copy" type="button" data-copy hidden>Text kopieren</button>
     </footer>
@@ -440,7 +448,7 @@ def sitemap():
 
 def llms():
     lines = [f'# {SITE["fullName"]}', '', f'> Türkische Spezialitäten, Döner, Pizza und Pide in {SITE["city"]}.', '',
-             f'- Adresse: {SITE["street"]}, {SITE["zip"]} {SITE["city"]}', f'- Telefon und WhatsApp: {SITE["phone"]}',
+             f'- Adresse: {SITE["street"]}, {SITE["zip"]} {SITE["city"]}', f'- Telefon: {SITE["phone"]}',
              f'- Öffnungszeiten: {hours_summary()}', f'- Speisekarte: {SITE["url"]}speisekarte/', '', '## Speisekarte (Auszug)', '']
     for c in MENU['categories']:
         lines.append(f'### {c["title"]}')

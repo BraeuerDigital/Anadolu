@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://noexcusesngu.github.io/anadolu/sitemap.xml
+Sitemap: https://braeuerdigital.github.io/Anadolu/sitemap.xml

@@ -734,3 +734,78 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
   .rail__pin { position: relative; height: auto; }
 }
 @media (forced-colors: active) { .btn--fire, .btn--wa { border: 1px solid ButtonText; } }
+
+/* Bräuer.Digital · Fotoküche */
+.hero[data-hero] {
+  display:grid; height:auto; min-height:100svh; align-content:center;
+  grid-template-columns:min(41vw,34rem) minmax(0,1fr);
+  grid-template-areas:"copy dish" "choose dish";
+  padding:calc(var(--top) + 2rem) 0 2rem var(--pad);
+  gap:clamp(1.3rem,4vh,3rem) 0;
+  background:radial-gradient(ellipse at 75% 47%,#43201266,transparent 58%),#0d0b0a;
+}
+.hero[data-hero] .hero__copy {grid-area:copy;position:relative;inset:auto;padding:0;align-self:end}
+.hero[data-hero] .hero__stage {grid-area:dish;position:relative;inset:auto;display:grid;place-items:center;min-width:0}
+.hero[data-hero] .hero__photo {position:relative;inset:auto;width:104%;height:auto;aspect-ratio:1744/1086}
+.hero[data-hero] .hero__shade {display:none}
+.hero[data-hero] .hero__title {font-size:clamp(3rem,7.3vw,7.3rem)}
+.hero[data-hero] .hero__lead {display:none}
+.hero[data-hero] .hero__cta {display:flex;margin-top:1.2rem}
+.hero[data-hero] .hero__cta .btn {padding:.78rem 1.15rem;min-height:44px;font-size:.94rem}
+.hero[data-hero] :is(.builder,.done) {grid-area:choose;position:relative;inset:auto;width:100%;min-width:0;align-self:start;margin:0}
+.hero[data-hero] .builder {padding:0}
+.hero[data-hero] .builder__sum span {white-space:normal;overflow:visible;color:#e3d6c9;font-size:.82rem;line-height:1.35;margin-top:.32rem}
+.hero[data-hero] .builder__sum b {font-size:1.16rem}
+.hero[data-hero] [data-price] {color:#ffc480;white-space:nowrap;margin-left:.4em;font:600 1rem var(--f-body,sans-serif)}
+.hero[data-hero] .tab {font-size:.76rem;min-height:38px;color:#e6d9cd}
+.hero[data-hero] .tab[aria-selected=true] {color:#ffbf7e}
+.hero[data-hero] .pick input:disabled+label {opacity:.45}
+.hero[data-hero] .complete {font-size:.92rem;padding:.85rem 1.05rem}
+.hero[data-hero] .chips {min-height:0}
+.hero[data-hero] .stack__l {transform:none;filter:none;transition:top .38s ease;opacity:0}
+.hero[data-hero] .stack__l.is-on {opacity:1;filter:drop-shadow(0 3px 2px #19080035)}
+.stack .wrap-bread,.wrap-fill {display:none}
+.stack.is-wrap .wrap-bread {display:block;inset:0;width:100%;height:100%}
+.stack.is-wrap .wrap-fill {display:block;position:absolute;left:10%;width:80%;top:calc(33% - var(--full)*4%);aspect-ratio:3;overflow:hidden;filter:drop-shadow(1px 5px 5px #290f0166);transition:top .35s}
+.stack .wrap-strip {width:100%;height:300%;left:0}
+.stack.is-wrap .stack__glut {display:none}
+.hero[data-hero] .stack:not(.is-wrap) .stack__base {transform-origin:center 78%;transform:scaleY(calc(.965 + var(--full)*.085));transition:opacity .28s,transform .45s}
+.hero[data-hero] .hero__stage:after {content:"Serviervorschlag";position:absolute;bottom:1%;font:400 .68rem var(--f-mono);color:#c6b7a9;letter-spacing:.08em}
+.credit__name i {color:#c78a6a}
+.service-choice {display:flex;gap:.45rem;padding:0;border:0;margin:0 0 .65rem}
+.service-choice label {flex:1;display:flex;gap:.45rem;align-items:center;justify-content:center;min-height:48px;border-radius:1rem;border:1px solid #ffffff36;font-size:.94rem;cursor:pointer}
+.service-choice label:has(:checked) {background:#f2813622;border-color:#f59b56;color:#ffc591}
+.service-choice input {accent-color:#f39149}
+.service-info {color:#ead9c6;font-size:.9rem;line-height:1.42;margin-bottom:1.3rem}
+[data-service-note] {margin:.3rem 0 .85rem;color:#ffc591;font-size:.9rem}
+[data-delivery] {margin:0 0 1rem}
+.order .upsell__list {display:flex;flex-wrap:wrap}
+.order .upsell__list li {flex:auto}
+@media(min-width:901px){
+  .hero[data-hero] .chips {display:flex;flex-wrap:wrap;overflow:visible;min-height:6.25rem}
+  .hero[data-hero] .chips__bar {display:none}
+}
+@media(max-width:900px){
+  .hero[data-hero] {grid-template-columns:100%;grid-template-areas:"copy" "dish" "choose";padding:calc(var(--top) + .75rem) 0 max(.8rem,env(safe-area-inset-bottom));gap:.55rem;align-content:space-between}
+  .hero[data-hero] .hero__copy {width:min(100%,36rem);margin:auto;padding:0 1rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem}
+  .hero[data-hero] .hero__title {font-size:clamp(2rem,10vw,3.8rem)}
+  .hero[data-hero] .hero__kicker {display:block!important;grid-column:1/-1;font-size:.65rem;margin:0;letter-spacing:.055em}
+  .hero[data-hero] .hero__cta {display:flex!important;margin:0}
+  .hero[data-hero] .hero__cta .btn {font-size:.84rem;padding:.6rem .88rem;gap:.32rem}
+  .hero[data-hero] .hero__cta .btn--ghost {display:none}
+  .hero[data-hero] .hero__stage {height:clamp(13rem,35svh,25rem)}
+  .hero[data-hero] .hero__photo {width:min(106vw,58svh,42rem);min-width:min(100vw,22rem)}
+  .hero[data-hero] :is(.builder,.done) {width:min(96%,36rem);margin:auto}
+  .hero[data-hero] .builder__foot {gap:.4rem;align-items:center}
+  .hero[data-hero] .builder__sum span {font-size:.78rem}
+  .hero[data-hero] .tab {font-size:clamp(.65rem,2.7vw,.76rem);padding:.45rem .12rem}
+  .hero[data-hero] .complete {padding:.7rem;font-size:.85rem;min-height:44px}
+  .hero[data-hero] .complete svg {display:none}
+  .hero[data-hero] .hero__stage:after {font-size:.6rem;bottom:0}
+}
+@media(max-width:370px){
+  .hero[data-hero] .hero__cta svg {display:none}
+  .hero[data-hero] .builder__sum b {font-size:1rem}
+  .hero[data-hero] [data-price] {font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){.hero[data-hero] .stack * {transition:none!important;animation:none!important}}

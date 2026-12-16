@@ -1,22 +1,11 @@
-// Bestellung per WhatsApp: Gerichte sammeln (auf jeder Seite), Abholzeit und Vorname angeben,
-// Bestellzettel prüfen, dann öffnet sich WhatsApp mit fertigem Text. Ein Server ist nicht beteiligt.
-//
-// Gerichte und Preise kommen aus assets/data/menu.json, die WhatsApp-Nummer aus dem <dialog data-whatsapp>
-// (erzeugt aus assets/data/site.json). Gerichte ohne Preis (price: null) lassen sich bestellen,
-// sie stehen als „Preis folgt“ im Text und zählen nicht zur Summe.
-// Pfand (pfand in menu.json, je Stück) wird getrennt ausgewiesen und in der Summe mitgerechnet.
-// Bestellt werden kann nur während der Öffnungszeiten (bis 15 Minuten vor Ladenschluss). Sonst sind alle
-// Plus-Knöpfe und das Absenden gesperrt; das prüft die Seite alle 30 Sekunden neu.
-// Im ersten Schritt schlägt der Dialog Getränke und Beilagen vor (upsell in menu.json).
-// Die Auswahl liegt nur im Session Storage dieses Tabs (siehe Datenschutzerklärung).
-
-import { pickup, canOrder } from './pickup.js';
+// Lokaler Merkzettel. Keine automatische Übermittlung.
+import { pickup } from './pickup.js';
 import { statusText } from './hours.js';
 import { reduced, money, escapeHtml } from './core.js';
 
 const KEY = 'anadolu-bestellung';
 const TTL = 6 * 60 * 60 * 1000;
-const STEPS = { 1: 'Weiter zur Abholzeit', 2: 'Bestellzettel ansehen', 3: '' };
+const STEPS = { 1: 'Weiter zu den Details', 2: 'Bestellzettel ansehen', 3: '' };
 
 const storage = {
   read() {
@@ -51,9 +40,9 @@ async function loadCatalog() {
   for (const c of data.categories) {
     for (const it of c.items) {
       if (it.family != null) {
-        map.set(String(it.no), { no: String(it.no), label: labelOf(it, '30 cm'), price: it.price, pfand: 0, cat: c.name });
-        map.set(`${it.no}-40`, { no: `${it.no}-40`, label: labelOf(it, 'Familie 40 cm'), price: it.family, pfand: 0, cat: c.name });
-      } else map.set(String(it.no), { no: String(it.no), label: labelOf(it), price: it.price, pfand: it.pfand || 0, cat: c.name });
+        map.set(String(it.no), { no: String(it.no), label: labelOf(it, '30 cm'), price: it.price, pfand: 0, cat: c.name, category:c.id });
+        map.set(`${it.no}-40`, { no: `${it.no}-40`, label: labelOf(it, 'Familie 40 cm'), price: it.family, pfand: 0, cat: c.name, category:c.id });
+      } else map.set(String(it.no), { no: String(it.no), label: labelOf(it), price: it.price, pfand: it.pfand || 0, cat: c.name, category:c.id });
     }
   }
   const up = data.upsell || {};
@@ -73,11 +62,9 @@ export function initOrder() {
   const nameErr = $('[data-name-error]');
   const noteEl = $('[data-note]');
   const ticketEl = $('[data-ticket]');
-  const sentEl = $('[data-sent]');
   const nextBtn = $('[data-next]');
   const backBtn = $('[data-back]');
   const sendBtn = $('[data-send]');
-  const retryBtn = $('[data-retry]');
   const copyBtn = $('[data-copy]');
   const openNote = $('[data-open-note]');
   const panels = [...dlg.querySelectorAll('[data-panel]')];
@@ -120,7 +107,7 @@ export function initOrder() {
   async function add(no, fromEl, { note = '', key = '' } = {}) {
     await ready;
     const d = dish(no);
-    if (!d || locked) return false;
+    if (!d) return false;
     const k = key || d.no;
     const found = state.items.find((it) => keyOf(it) === k);
     if (found) found.qty += 1;
@@ -176,29 +163,28 @@ export function initOrder() {
   });
 
   /* ---------- Sperre außerhalb der Öffnungszeiten ---------- */
-  let locked = false;
+  const delivery = () => $('[name=service]:checked').value === 'delivery';
+  const place = $('[data-place]');
+  const method = () => delivery() ? 'Lieferanfrage' : 'Abholwunsch';
+  const slotsForOrder = () => delivery() ? [] : pickup();
   function lock() {
-    locked = !canOrder();
-    root.classList.toggle('is-closed', locked);
-    document.querySelectorAll('[data-add]').forEach((b) => {
-      b.disabled = locked;
-      if (locked) b.title = 'Gerade geschlossen, Bestellen ist zu den Öffnungszeiten möglich';
-      else b.removeAttribute('title');
-    });
-    closedEl.hidden = !locked;
-    if (locked) {
-      const st = statusText();
-      const p = closedEl.querySelector('p');
-      p.innerHTML = st.open
-        ? `<b>Für heute nehmen wir keine Bestellungen mehr an.</b> Über die Website geht das bis 15 Minuten vor Ladenschluss. Ruf gern an: <a href="tel:${escapeHtml(phone.replace(/\D/g, '').replace(/^0/, '+49'))}">${escapeHtml(phone)}</a>`
-        : `<b>Wir haben gerade geschlossen.</b> Bestellen kannst du wieder ${escapeHtml(st.text.replace(/^Gerade geschlossen,?\s*/, '') || 'zu den Öffnungszeiten')}.`;
-    }
-    nextBtn.disabled = locked || (state.step === 1 && state.items.length === 0);
-    sendBtn.classList.toggle('is-locked', locked);
-    sendBtn.setAttribute('aria-disabled', String(locked));
-    if (locked && state.step > 1 && dlg.open) goto(1);
+    const st = statusText();
+    closedEl.hidden = st.open;
+    closedEl.querySelector('p').textContent = st.text + '. Du kannst deinen Zettel schon vorbereiten.';
+    nextBtn.disabled = state.step === 1 && !state.items.length;
+    sendBtn.hidden = !st.open || state.step !== 3;
+    if(state.step === 3 && dlg.open) renderTicket();
   }
-
+  function serviceChanged() {
+    $('[data-service-info]').textContent = delivery()
+      ? 'Lieferung auf Anfrage. Gebiet, Zeit, Mindestbestellwert und mögliche Lieferkosten bitte telefonisch klären.'
+      : 'Abholung in der Wilhelm-Schussen-Straße 20. Zeit bitte telefonisch bestätigen lassen.';
+    $('[data-delivery]').hidden = !delivery();
+    timeEl.closest('.field').hidden = delivery();
+    $('.order__total span').textContent = delivery() ? 'Warenwert' : 'Summe';
+    sync();
+  }
+  dlg.querySelectorAll('[name=service]').forEach(x => x.addEventListener('change',serviceChanged));
   /* ---------- Anzeige außerhalb des Dialogs ---------- */
   function sync() {
     const n = totalQty();
@@ -216,6 +202,7 @@ export function initOrder() {
       if (c) c.textContent = q || '';
     });
     const notes = [];
+    if (delivery()) notes.push('Zuzüglich möglicher Lieferkosten nach Rücksprache.');
     if (pfandSum()) notes.push(`Inklusive ${money.format(pfandSum())} Pfand.`);
     if (openPrices()) notes.push(`Dazu ${openPrices() === 1 ? 'ein Gericht' : `${openPrices()} Gerichte`} mit „Preis folgt“. Den Preis bestätigen wir dir.`);
     openNote.hidden = !notes.length;
@@ -270,15 +257,20 @@ export function initOrder() {
     const empty = state.items.length === 0;
     emptyEl.hidden = !empty;
     linesEl.hidden = empty;
-    if (state.step === 1) nextBtn.disabled = empty || locked;
+    if (state.step === 1) nextBtn.disabled = empty;
     renderUpsell();
   }
 
   /* ---------- Vorschläge: Getränke, Pommes, Süßes ---------- */
   function renderUpsell() {
     const qty = perDish();
-    const hasDrink = upsell.drinks.some((no) => qty.has(no));
-    if (!state.items.length || locked || (!upsell.drinks.length && !upsell.extras.length)) { upsellEl.hidden = true; return; }
+    const cats = new Set(state.items.map(it => dish(it.no)?.category));
+    const hasDrink = cats.has('getraenke') || cats.has('menue');
+    const hasFries = state.items.some(it=> /pommes|menü/i.test(dish(it.no)?.label || ''));
+    const kebap = ['drehspiess','duerum','falafel','lahmacun','koefte'].some(c=>cats.has(c));
+    const pizza = ['pizza','pasta','pide','calzone','rollo'].some(c=>cats.has(c));
+    const hasMain = [...cats].some(c=>!['getraenke','dessert'].includes(c));
+    if (!state.items.length || (!upsell.drinks.length && !upsell.extras.length)) { upsellEl.hidden = true; return; }
     const group = (title, nos) => {
       const items = nos.map((no) => dish(no)).filter(Boolean);
       if (!items.length) return '';
@@ -289,16 +281,20 @@ export function initOrder() {
           + `<span class="upsell__plus" aria-hidden="true">${q ? `${q}×` : '+'}</span></button></li>`;
       }).join('')}</ul></div>`;
     };
-    upsellEl.innerHTML = group(hasDrink ? 'Noch ein Getränk?' : 'Was zu trinken dazu?', upsell.drinks) + group('Pommes oder was Süßes?', upsell.extras);
-    upsellEl.classList.toggle('has-drink', hasDrink);
-    upsellEl.hidden = false;
+    const suggestions = [];
+    if(hasMain && !hasDrink) suggestions.push(...(pizza ? ['g5','g6'] : ['g7','g6']));
+    if((kebap || cats.has('burger')) && !hasFries && !cats.has('menue')) suggestions.push('32');
+    if(hasMain && !cats.has('dessert')) suggestions.push(pizza ? '147' : '148');
+    const options = suggestions.filter(no=>!qty.has(no) && dish(no)?.price!=null).slice(0,3);
+    upsellEl.innerHTML = group(pizza ? 'Passt zu deiner Ofenauswahl' : kebap ? 'Zum Fladenbrot & vom Grill' : 'Dazu passt', options);
+    upsellEl.hidden = !options.length;
   }
   upsellEl.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-up]');
     if (!b) return;
     const no = b.dataset.up;
     await add(no);
-    upsellEl.querySelector(`[data-up="${CSS.escape(no)}"]`)?.focus();
+    (upsellEl.querySelector("[data-up]") || nextBtn).focus({preventScroll:true});
   });
 
   linesEl.addEventListener('click', (e) => {
@@ -337,17 +333,17 @@ export function initOrder() {
 
   function fillTimes() {
     const prev = timeEl.value;
-    const slots = pickup();
+    const planned = slotsForOrder();
+    const slots = planned.length ? planned : [{value:'ask',label:'Telefonisch vereinbaren'}];
     timeEl.innerHTML = slots.map((s) => `<option value="${s.value}">${s.label}</option>`).join('');
     if (slots.some((s) => s.value === prev)) timeEl.value = prev;
     timeEl.disabled = slots.length === 0;
-    const st = statusText();
-    timeHint.textContent = slots.length === 0 ? `Gerade sind keine Abholzeiten möglich. Ruf uns an: ${phone}.` : st.open ? '' : '';
+    timeHint.textContent = planned.length ? 'Bitte lass dir die Zeit telefonisch bestätigen.' : 'Zurzeit gibt es keine festen Zeitfenster.';
     timeHint.hidden = !timeHint.textContent;
   }
 
   function message() {
-    const slot = pickup().find((s) => s.value === timeEl.value);
+    const slot = slotsForOrder().find((s) => s.value === timeEl.value);
     const rows = state.items.map((it) => {
       const d = dish(it.no);
       const line = `${it.qty} × ${d.label} – ${lineSum(it)}`;
@@ -355,27 +351,28 @@ export function initOrder() {
     });
     const op = openPrices();
     return [
-      '🥙 *Bestellung bei Anadolu Kebap*',
-      `Bestell-Nr. ${state.number}`,
+      '🥙 *Anadolu Kebap · ${method()}*',
+      `Merkzettel ${state.number}`,
       '',
       ...rows,
       '',
       ...(pfandSum() ? [`Pfand: ${money.format(pfandSum())}`] : []),
-      `*Summe: ${money.format(totalSum())}*${[pfandSum() ? 'inkl. Pfand' : '', op ? `zzgl. ${op === 1 ? '1 Gericht' : `${op} Gerichte`} mit „Preis folgt“` : ''].filter(Boolean).map((x, i) => (i ? `, ${x}` : ` (${x}`)).join('')}${pfandSum() || op ? ')' : ''}`,
+      `*${delivery() ? "Warenwert" : "Summe"}: ${money.format(totalSum())}*${[pfandSum() ? 'inkl. Pfand' : '', op ? `zzgl. ${op === 1 ? '1 Gericht' : `${op} Gerichte`} mit „Preis folgt“` : ''].filter(Boolean).map((x, i) => (i ? `, ${x}` : ` (${x}`)).join('')}${pfandSum() || op ? ')' : ''}`,
       '',
-      `Abholung: ${slot ? slot.text : 'bitte absprechen'}`,
+      delivery() ? `Lieferort: ${place.value.trim()} · Kosten und Zeit bitte bestätigen` : `Abholung: ${slot ? slot.text : 'bitte absprechen'}`,
       `Name: ${state.name.trim()}`,
       ...(state.note.trim() ? [`Anmerkung: ${state.note.trim()}`] : []),
     ].join('\n');
   }
 
   function renderTicket() {
-    const slot = pickup().find((s) => s.value === timeEl.value);
+    const slot = slotsForOrder().find((s) => s.value === timeEl.value);
     const r = dlg.dataset.root || '';
+    $('[data-service-note]').textContent = delivery() ? 'Lieferanfrage · Warenwert ohne mögliche Lieferkosten. Verfügbarkeit offen.' : 'Abholwunsch · Zeit bitte telefonisch bestätigen lassen.';
     ticketEl.innerHTML = `
       <div class="ticket__head">
         <img class="ticket__logo" src="${r}assets/img/logo-480.webp" width="480" height="157" alt="Anadolu Kebap">
-        <span>Wilhelm-Schussen-Straße 20 · Bad Schussenried</span><span>Bestell-Nr. ${state.number}</span>
+        <span>Wilhelm-Schussen-Straße 20 · Bad Schussenried</span><span>Merkzettel ${state.number}</span>
       </div>
       <ul class="ticket__rows">${state.items.map((it) => `
         <li><span>${it.qty} ×</span><span>${escapeHtml(dish(it.no).label)}${it.note.trim() ? `<small>Wunsch: ${escapeHtml(it.note.trim())}</small>` : ''}</span><b>${lineSum(it)}</b></li>`).join('')}
@@ -384,18 +381,15 @@ export function initOrder() {
       <p class="ticket__sum"><span>Summe${pfandSum() ? ' inkl. Pfand' : ''}</span><b>${money.format(totalSum())}</b></p>
       ${openPrices() ? '<p class="ticket__tbd">Zzgl. Gerichte mit „Preis folgt“. Den Preis bestätigen wir dir.</p>' : ''}
       <dl class="ticket__meta">
-        <div><dt>Abholung</dt><dd>${escapeHtml(slot ? slot.label : 'bitte absprechen')}</dd></div>
+        <div><dt>${delivery() ? "Lieferort" : "Abholung"}</dt><dd>${escapeHtml(delivery() ? place.value.trim() : slot ? slot.label : 'bitte absprechen')}</dd></div>
         <div><dt>Name</dt><dd>${escapeHtml(state.name.trim())}</dd></div>
         ${state.note.trim() ? `<div><dt>Anmerkung</dt><dd>${escapeHtml(state.note.trim())}</dd></div>` : ''}
       </dl>`;
-    const nr = (dlg.dataset.whatsapp || '').replace(/\D/g, '');
-    const href = `https://wa.me/${nr}?text=${encodeURIComponent(message())}`;
-    sendBtn.href = href;
-    retryBtn.href = href;
+    sendBtn.href = 'tel:' + phone.replace(/\D/g,'').replace(/^0/,'+49');
   }
 
   function goto(step) {
-    if (step > 1 && (state.items.length === 0 || locked)) step = 1;
+    if (step > 1 && (state.items.length === 0)) step = 1;
     if (step === 3) {
       state.name = nameEl.value;
       state.note = noteEl.value;
@@ -406,7 +400,13 @@ export function initOrder() {
         nameEl.focus();
         return;
       }
-      if (timeEl.disabled) return;
+      if (delivery() && place.value.trim().length < 2) {
+        place.setCustomValidity('Bitte gib einen Ort oder eine PLZ an.');
+        place.reportValidity(); place.focus(); return;
+      }
+      if (!delivery() && timeEl.value !== 'ask' && !slotsForOrder().some(s=>s.value===timeEl.value)) {
+        fillTimes(); timeHint.hidden=false; timeHint.textContent='Bitte wähle deine Zeit noch einmal.'; return;
+      }
       nameErr.hidden = true;
       nameEl.removeAttribute('aria-invalid');
       state.number = `A-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -421,18 +421,18 @@ export function initOrder() {
       else d.removeAttribute('aria-current');
     });
     if (step === 2) fillTimes();
-    sentEl.hidden = true;
     nextBtn.hidden = step === 3;
     nextBtn.textContent = STEPS[step];
-    nextBtn.disabled = locked || (step === 1 && state.items.length === 0);
+    nextBtn.disabled = (step === 1 && state.items.length === 0);
     backBtn.hidden = step !== 2;
     editBtn.hidden = step !== 3;
-    sendBtn.hidden = step !== 3;
+    sendBtn.hidden = step !== 3 || !statusText().open;
     copyBtn.hidden = step !== 3;
     $('.order__body').scrollTop = 0;
-    (step === 2 ? timeEl : step === 3 ? sendBtn : null)?.focus({ preventScroll: true });
+    (step === 2 ? timeEl : step === 3 ? (sendBtn.hidden ? copyBtn : sendBtn) : null)?.focus({ preventScroll: true });
   }
 
+  place.addEventListener('input',()=>place.setCustomValidity(''));
   nextBtn.addEventListener('click', () => goto(state.step + 1));
   // „Ändern“ auf dem Bestellzettel: zurück zur Auswahl, Name, Zeit und Anmerkung bleiben erhalten
   editBtn.addEventListener('click', () => goto(1));
@@ -446,8 +446,8 @@ export function initOrder() {
   dlg.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); goto(3); });
   sendBtn.addEventListener('click', (e) => {
     lock();
-    if (locked) { e.preventDefault(); return; }
-    setTimeout(() => { sentEl.hidden = false; sentEl.querySelector('h3')?.focus(); }, 400);
+    if (!statusText().open) { e.preventDefault(); return; }
+
   });
   copyBtn.addEventListener('click', async () => {
     const text = message();
@@ -466,7 +466,8 @@ export function initOrder() {
     setTimeout(() => { copyBtn.textContent = 'Text kopieren'; }, 2400);
   });
   dlg.querySelector('[data-reset]')?.addEventListener('click', () => {
-    state.items = [];
+    if(!confirm('Bestellzettel wirklich leeren?')) return;
+    state.items = []; place.value = ''; state.name = ''; nameEl.value = '';
     state.note = '';
     noteEl.value = '';
     persist(); sync(); goto(1); close();
@@ -477,6 +478,7 @@ export function initOrder() {
     opener = document.activeElement;
     await ready;
     lock();
+    serviceChanged();
     renderLines();
     goto(1);
     if (!dlg.open) dlg.showModal();

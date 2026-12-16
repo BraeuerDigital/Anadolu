@@ -1,7 +1,5 @@
-// Hero: 3D Food Builder. Verbindet Bedienfeld, Szene, Zeiger, Scroll und Sichtbarkeit.
-// Ohne WebGL2 bleibt das Foto stehen, das Bedienfeld stellt trotzdem zusammen (ohne 3D).
-
-import { reduced, clamp, onScroll, watchVisible, money, escapeHtml } from './core.js';
+// Fotokonfigurator für beide Brote. Positionen relativ zum Food-Foto.
+import { reduced, money, escapeHtml } from './core.js';
 
 const DEFAULT = { base: 'doener', meat: 'hack', veg: ['salat', 'tomate', 'zwiebel', 'rotkraut'], extras: [], sauces: ['knoblauch'] };
 const LABEL = {
@@ -23,11 +21,11 @@ export async function initHero() {
   const hero = document.querySelector('[data-hero]');
   if (!hero) return;
   const form = hero.querySelector('[data-builder]');
-  const canvas = hero.querySelector('[data-canvas]');
+
   const done = hero.querySelector('[data-done]');
   const completeBtn = hero.querySelector('[data-complete]');
   const live = hero.querySelector('[data-builder-live]');
-  const root = document.documentElement;
+
 
   // ---------- Zustand aus dem Formular ----------
   const read = () => {
@@ -60,6 +58,9 @@ export async function initHero() {
     hero.querySelectorAll('[data-sum-text]').forEach((el) => { el.textContent = `${parts.join(', ')} · ${sauces}`; });
     const no = matchDish(s);
     const d = menu?.get(no);
+    form.querySelector('[data-price]').textContent = d ? money.format(d.price) : '';
+    form.querySelector('[data-tab="sossen"]').textContent = 'Soßen ' + s.sauces.length + '/3';
+    form.querySelectorAll('input[name=sauce]').forEach(x=> x.disabled = !x.checked && s.sauces.length >= 3);
     hero.querySelectorAll('[data-sum-match]').forEach((el) => {
       if (!d) { el.innerHTML = ''; return; }
       el.innerHTML = `<span class="match__label">Auf der Karte</span><span class="match__name">Nr.&nbsp;${escapeHtml(d.no)} ${escapeHtml(d.name)}</span><span class="match__price">${money.format(d.price)}</span>`;
@@ -67,195 +68,92 @@ export async function initHero() {
     hero.querySelectorAll('[data-sum-link]').forEach((a) => { a.href = `${a.dataset.base}#nr-${no}`; });
   }
 
-  let scene = null;
-  let started = false;
-  // ---------- Echtes Bild: Video vom fertigen Döner, solange die Auswahl genau dazu passt ----------
   const photo = hero.querySelector('[data-photo]');
-  let pcfg = null;
-  try { pcfg = photo ? JSON.parse(photo.dataset.photo) : null; } catch { pcfg = null; }
-  const stack = photo?.querySelector('[data-stack]');
-  let photoT = 0;
-  let pSmall = null;
-  const isDoener = () => read().base === 'doener';
-
-  // freie Fläche neben Text und Bedienfeld (für Foto und 3D gleich)
-  const copy = hero.querySelector('.hero__copy');
-  const card = form.querySelector('.builder__card');
-  const freeArea = () => {
-    const w = hero.clientWidth, h = hero.clientHeight;
-    const hr = hero.getBoundingClientRect();
-    const showDone = hero.classList.contains('is-done') && !done.hidden;
-    const br = (showDone ? done : card).getBoundingClientRect();
-    // rechte Kante der tatsächlichen Texte, nicht des ganzen Textblocks
-    const textRight = Math.max(...[...copy.children].map((el) => el.getBoundingClientRect().right));
-    const cr = copy.getBoundingClientRect();
-    let x0 = 0, x1 = w, y0 = 0, y1 = h, wide = false;
-    if (w > 1000 && w > h) {
-      wide = true;
-      x0 = Math.max(textRight, br.right) - hr.left + 24;
-      y0 = 64;
-    } else if (w > 760) {
-      y0 = cr.bottom - hr.top; y1 = h;
-      x1 = br.left - hr.left;
-      if (x1 < w * 0.55) { x1 = w; y1 = br.top - hr.top; }
-    } else {
-      y0 = cr.bottom - hr.top + 4;
-      y1 = br.top - hr.top - 4;
-    }
-    return { w, h, x0, x1, y0, y1, wide, cx: x0 + (x1 - x0) * (wide ? 0.47 : 0.5), cy: (y0 + y1) / 2 - (wide ? h * 0.04 : 0) };
-  };
-
-  // ---------- Foto-Konfigurator: Basis je Füllung, darüber freigestellte Zutaten als Ebenen ----------
+  const pcfg = JSON.parse(photo.dataset.photo);
+  const stack = photo.querySelector('[data-stack]');
+  const pSmall = matchMedia('(max-width:760px)').matches;
   const els = { base: {}, layer: {} };
-  let built = false;
-  const SAUCE = new Set(['knoblauch', 'joghurt', 'scharf', 'cocktail']);
-  const src = (name) => `${pcfg.dir}${name}${pSmall ? '-s' : ''}.webp`;
-  const buildStack = () => {
-    if (built || !stack || !pcfg) return;
-    built = true;
-    const add = (cls, name, box) => {
-      const img = new Image();
-      img.className = cls; img.alt = ''; img.decoding = 'async';
-      if (box) { img.style.setProperty('--x', box[0]); img.style.setProperty('--y', box[1]); img.style.setProperty('--w', box[2]); img.style.setProperty('--h', box[3]); }
-      img.src = src(name);
-      stack.append(img);
-      return img;
-    };
-    for (const m of pcfg.bases) els.base[m] = add('stack__base', 'basis-' + m);
-    pcfg.order.forEach((k, i) => { const el = add('stack__l' + (SAUCE.has(k) ? ' is-sauce' : ''), k, pcfg.layers[k]); el.style.zIndex = 5 + i; els.layer[k] = el; });
-    const g = add('stack__glut', 'glut'); g.style.setProperty('--gh', pcfg.glut[3]); g.style.zIndex = 30;
-    // erst wenn alles da ist, das Standbild ausblenden: kein Aufbauen sichtbar
-    Promise.all([...stack.querySelectorAll('img:not(.stack__poster)')].map((im) => im.decode().catch(() => {}))).then(() => { applyStack(); stack.classList.add('is-live'); });
+  const make = (cls, src) => {
+    const img = new Image();
+    img.className = cls;
+    img.alt = '';
+    img.src = pcfg.dir + src;
+    stack.append(img);
+    return img;
   };
-  function applyStack() {
-    if (!built) return;
-    const sel = read();
-    for (const [m, el] of Object.entries(els.base)) el.classList.toggle('is-on', sel.meat === m);
-    const on = new Set([...sel.veg, ...sel.extras, ...sel.sauces]);
-    let i = 0;
-    for (const k of pcfg.order) {
-      const el = els.layer[k];
-      const want = on.has(k);
-      if (want && !el.classList.contains('is-on')) el.style.transitionDelay = `${(i++) * 60}ms`;
-      else if (!want) el.style.transitionDelay = '0ms';
-      el.classList.toggle('is-on', want);
-    }
+  const imgFile = k => k + (pSmall ? '-s' : '') + '.webp';
+  let wrap, filling;
+  const buildWrap = () => {
+    if (wrap) return;
+    wrap = make('wrap-bread','yufka.jpg');
+    filling = document.createElement('div');
+    filling.className = 'wrap-fill';
+    stack.append(filling);
+    const meat = make('wrap-strip','fuellungen.png');
+    filling.append(meat);
+  };
+  for (const m of pcfg.bases) els.base[m] = make('stack__base',imgFile('basis-'+m));
+  pcfg.order.forEach((k,i)=>{
+    const el = make('stack__l',imgFile(k));
+    el.style.zIndex = i+5;
+    els.layer[k] = el;
+  });
+  const hot = make('stack__glut',imgFile('glut'));
+  hot.style.setProperty('--gh',pcfg.glut[3]);
+  let last = null;
+  function fall(el, delay = 0, out = false) {
+    if (reduced) return;
+    el.getAnimations().forEach(a => a.cancel());
+    const drop = Math.max(100,stack.clientHeight * .65);
+    const angle = Math.random()*14 - 7;
+    const frames = out ? [
+      {transform:'none',opacity:1},{transform:'translate(4%,-48%) rotate(5deg)',opacity:0}
+    ] : [
+      {transform:'translate(2%,-'+drop+'px) rotate('+angle+'deg)',opacity:0, easing:'cubic-bezier(.36,0,.8,.55)'},
+      {transform:'translateY(4%)',opacity:1,offset:.74,easing:'ease-out'},
+      {transform:'translateY(-3%)',offset:.87}, {transform:'none',opacity:1}
+    ];
+    el.animate(frames,{duration:out?250:480,delay,fill:'backwards'});
   }
-
-  // Foto so setzen, dass der Döner die freie Fläche füllt
-  const placePhoto = () => {
-    if (!photo || !pcfg) return;
-    const f = freeArea();
-    const fw = Math.max(120, f.x1 - f.x0), fh = Math.max(120, f.y1 - f.y0);
-    const [fx, fy, dw, dh] = pcfg.focus;
-    const k = Math.min((fw * (f.wide ? 0.98 : 1.06)) / (dw * pcfg.w), (fh * 0.95) / (dh * pcfg.h));
-    const bw = pcfg.w * k, bh = pcfg.h * k;
-    photo.style.setProperty('--pw', `${bw.toFixed(1)}px`);
-    photo.style.setProperty('--ph', `${bh.toFixed(1)}px`);
-    photo.style.setProperty('--px', `${(f.cx - fx * bw).toFixed(1)}px`);
-    photo.style.setProperty('--py', `${(f.cy - fy * bh).toFixed(1)}px`);
-    const small = bw * Math.min(2, devicePixelRatio || 1) < 820;
-    if (pSmall === null) {
-      pSmall = small;
-      // Ebenen erst nach dem Laden der Seite holen: das Standbild steht schon
-      const go = () => buildStack();
-      if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
-    }
-    photo.classList.add('is-placed');
-  };
   function syncPhoto() {
-    if (!photo || !pcfg) return;
-    // Döner: immer das Foto (Ebenen); Dürüm: 3D
-    const on = isDoener() || !scene || !started;
-    if (on !== hero.classList.contains('is-photo')) photoT = performance.now();
-    hero.classList.toggle('is-photo', on);
-    applyStack();
+    const s = read();
+    const roll = s.base === 'duerum';
+    if (roll) buildWrap();
+    const swap = last && last.base !== s.base;
+    stack.classList.toggle('is-wrap',roll);
+    const active = new Set([...s.veg,...s.extras,...s.sauces]);
+    const fullness = Math.min(1,(s.veg.length+s.extras.length*1.15+s.sauces.length*.4)/8);
+    stack.style.setProperty('--full',fullness);
+    for(const [m,img] of Object.entries(els.base)) img.classList.toggle('is-on',!roll && s.meat===m);
+    if(roll) {
+      filling.firstChild.style.top = ({hack:'0%',haehnchen:'-100%',falafel:'-200%'})[s.meat];
+      if (swap || last?.meat !== s.meat) fall(filling);
+    }
+    let count = 0;
+    for(const k of pcfg.order) {
+      const el = els.layer[k], want = active.has(k), prev = el.classList.contains('is-on');
+      const [x,y,w,h] = pcfg.layers[k];
+      const lift = fullness * (roll ? .105 : .063) * (1-y);
+      const box = roll ? [.09+x*.85, .19+y*.65-lift,w*.85,h*.65] : [x,y+.026-lift,w,h];
+      box.forEach((v,i)=>el.style.setProperty('--'+'xywh'[i],v));
+      el.classList.toggle('is-on',want);
+      if (want && (!prev || swap)) fall(el, (swap || !last) ? 160 + count++ * 85 : 0);
+      else if (!want && prev) fall(el,0,true);
+    }
+    last = s;
   }
-  // leichte Kamerabewegung mit der Maus (nur Feinzeiger)
-  if (stack && matchMedia('(pointer: fine)').matches && !reduced) {
-    hero.addEventListener('pointermove', (e) => {
-      if (!hero.classList.contains('is-photo')) return;
-      const r = hero.getBoundingClientRect();
-      stack.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      stack.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-    });
-  }
-  placePhoto();
+  hero.classList.add('is-photo');
+  photo.classList.add('is-placed');
+  stack.classList.add('is-live');
   syncPhoto();
-
-  // ---------- 3D ----------
-  const low = matchMedia('(max-width: 760px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
-  try {
-    if (!canvas || !window.WebGL2RenderingContext) throw new Error('kein WebGL2');
-    const { FoodScene } = await import('./hero/scene.js');
-    scene = new FoodScene(canvas, { low, reduced });
-  } catch (err) {
-    console.warn('[anadolu] 3D nicht verfügbar, Foto bleibt stehen.', err);
-    hero.classList.add('is-static');
-  }
-
-  // Bildausschnitt: Gericht mittig in die freie Fläche neben Text und Bedienfeld setzen (wie das Foto)
-  const layout = () => {
-    placePhoto();
-    if (!scene) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    const { x0, x1, y0, y1, cx, cy } = freeArea();
-    const br = (hero.classList.contains('is-done') && !done.hidden ? done : card).getBoundingClientRect();
-    scene.shift = [(2 * cx) / w - 1, 1 - (2 * cy) / h];
-    // passend zoomen: freie Fläche im Verhältnis zur Bildschirmfläche
-    const ref = w > 760 ? 0.62 : 0.55;
-    scene.zoom = Math.max(0.42, Math.min(1, Math.min((x1 - x0) / w / ref, (y1 - y0) / h / ref)));
-    hero.style.setProperty('--sheet', `${Math.round(br.height)}px`);
-    scene.resize();
-  };
-
-  // Ablauf beim Laden: optional Video (Spieß), sonst Spieß in 3D; dann Brot, Fleisch, Gemüse, Soße nacheinander
-  const s0 = read();
-  let touched = false;
-  if (scene) {
-    layout();
-    scene.apply({ ...s0, meat: null, veg: [], extras: [], sauces: [] }, { instant: true });
-    for (const g of scene.groups.values()) g.p = 0;
-    scene.intro = 0; scene.introT = 0;
-    (async () => {
-      // erst zeigen, wenn Modelle und Texturen da sind (höchstens 7 s warten, sonst prozedural)
-      await Promise.race([scene.ready, new Promise((r) => setTimeout(r, 7000))]);
-      scene.introT = 0;
-      if (isDoener() || touched || reduced) {
-        // Das echte Bild steht schon: 3D direkt im Endzustand bereithalten (kein Spieß-Einstieg)
-        scene.introT = 99;
-        scene.apply(read(), { instant: true });
-      } else if (touched || reduced) {
-        scene.introT = reduced ? 99 : 0;
-        scene.apply(read(), { instant: true });
-      } else {
-        const o = scene.skipSpit ? -2300 : 0;
-        const steps = [
-          [2500 + o, { ...s0, meat: null, veg: [], extras: [], sauces: [] }],
-          [3200 + o, { ...s0, veg: [], extras: [], sauces: [] }],
-          [4000 + o, { ...s0, veg: s0.veg.slice(0, 1), sauces: [] }],
-          [4400 + o, { ...s0, veg: s0.veg.slice(0, 3), sauces: [] }],
-          [4800 + o, { ...s0, sauces: [] }],
-          [5200 + o, s0],
-        ];
-        steps.forEach(([t, st]) => setTimeout(() => { if (!touched) scene.apply(st, { quiet: true }); }, Math.max(0, t)));
-      }
-      started = true;
-      hero.classList.add('is-3d');
-      syncPhoto();
-      wake();
-    })();
-  }
   summary();
-
   // ---------- Bedienung ----------
   form.addEventListener('change', (e) => {
-    touched = true;
+
     const s = read();
     // höchstens drei Soßen
     if (e.target.name === 'sauce' && s.sauces.length > 3) { e.target.checked = false; s.sauces = read().sauces; live.textContent = 'Höchstens drei Soßen.'; }
-    scene?.apply(s);
+
     syncPhoto();
     setDone(false);
     summary();
@@ -263,7 +161,7 @@ export async function initHero() {
     const what = LABEL[el.value] || el.value;
     if (el.type === 'checkbox') live.textContent = `${what} ${el.checked ? 'dazu' : 'weg'}.`;
     else live.textContent = `${what} gewählt.`;
-    wake();
+
   });
   form.addEventListener('submit', (e) => { e.preventDefault(); });
   // Bestellen: passendes Gericht der Karte mit der Zusammenstellung als Wunsch in den Warenkorb legen
@@ -271,11 +169,11 @@ export async function initHero() {
     const meat = s.meat === 'falafel' ? [] : [LABEL[s.meat]];
     const extras = s.extras.filter((x) => x !== 'kaese').map((v) => LABEL[v]);
     const inside = [...s.veg.map((v) => LABEL[v]), ...extras];
-    const parts = [...meat, inside.length ? inside.join(', ') : 'ohne Salat', s.sauces.length ? 'Soße: ' + s.sauces.map((v) => LABEL[v]).join(', ') : 'ohne Soße'];
+    const parts = [...meat, s.veg.length ? inside.join(', ') : ['ohne Gemüse', ...extras].join(', '), s.sauces.length ? 'Soße: ' + s.sauces.map((v) => LABEL[v]).join(', ') : 'ohne Soße'];
     return parts.join(' · ');
   };
   completeBtn.addEventListener('click', () => {
-    touched = true;
+
     const s = read();
     const no = matchDish(s);
     const note = wish(s);
@@ -283,9 +181,9 @@ export async function initHero() {
       no, note, key: `${no}|${note}`, el: completeBtn,
       done: (ok) => {
         if (!ok) { document.querySelector('.top__order')?.click(); return; }
-        scene?.complete(true);
+
         setDone(true, true);
-        wake();
+
       },
     } }));
   });
@@ -295,37 +193,37 @@ export async function initHero() {
     const on = b.getAttribute('aria-expanded') === 'true';
     b.setAttribute('aria-expanded', String(!on));
     form.classList.toggle('is-collapsed', on);
-    requestAnimationFrame(() => { layout(); wake(); });
+
   });
   hero.querySelector('[data-reset]')?.addEventListener('click', () => {
-    touched = true;
-    write(DEFAULT);
-    scene?.apply(read());
+
+    write(DEFAULT); selectTab(tabs[0].dataset.tab);
+
     syncPhoto();
     setDone(false);
     summary();
     live.textContent = 'Zurückgesetzt.';
-    wake();
+
   });
   hero.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', () => {
-    scene?.complete(false);
+
     setDone(false);
     form.querySelector('input:checked')?.focus();
-    wake();
+
   }));
 
   let doneT;
   function setDone(on, announce) {
     clearTimeout(doneT);
-    hero.classList.toggle('is-done', on);
+    form.inert = on; hero.classList.toggle('is-done', on);
     // Foto: beim Fertigstellen etwas näher, mehr Dampf
-    stack?.style.setProperty('--hot', on && isDoener() ? 1 : 0);
-    if (!on) { done.hidden = true; done.classList.remove('is-in'); requestAnimationFrame(() => { layout(); wake(); }); return; }
+
+    if (!on) { done.hidden = true; done.classList.remove('is-in');  return; }
     // Karte erscheint, wenn die Animation steht
-    const wait = reduced || !scene ? 0 : (read().base === 'duerum' ? 2900 : 900);
+    const wait = 0;
     doneT = setTimeout(() => {
       done.hidden = false;
-      requestAnimationFrame(() => { done.classList.add('is-in'); layout(); wake(); });
+      requestAnimationFrame(() => { done.classList.add('is-in'); done.querySelector("button")?.focus({preventScroll:true}); });
       if (announce) live.textContent = `${read().base === 'duerum' ? 'Dürüm' : 'Döner'} liegt im Warenkorb.`;
     }, wait);
   }
@@ -373,79 +271,4 @@ export async function initHero() {
     upd();
   });
 
-  if (!scene) return;
-
-  // ---------- Drehen per Maus / Finger ----------
-  let drag = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, type: e.pointerType };
-    if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
-    hero.classList.add('is-dragging');
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    drag.x = e.clientX; drag.y = e.clientY;
-    // Drehen geht nur in 3D: vom Foto weich in die 3D-Ansicht wechseln
-    // auf dem Handy nur waagerecht drehen, senkrecht scrollt die Seite
-    scene.drag(dx, drag.type === 'touch' ? 0 : dy);
-    drag.moved = true;
-    hero.classList.add('has-turned');
-    wake();
-  });
-  const end = () => { drag = null; hero.classList.remove('is-dragging'); };
-  canvas.addEventListener('pointerup', end);
-  canvas.addEventListener('pointercancel', end);
-  canvas.addEventListener('keydown', (e) => {
-    const k = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -25], ArrowDown: [0, 25] }[e.key];
-    if (!k) return;
-    e.preventDefault();
-    scene.drag(k[0], k[1]);
-    wake();
-  });
-
-  // ---------- Scroll: Perspektive ändert sich beim Verlassen ----------
-  onScroll(() => {
-    const r = hero.getBoundingClientRect();
-    scene.scroll = clamp(-r.top / Math.max(1, r.height));
-    hero.style.setProperty('--out', scene.scroll.toFixed(3));
-    wake();
-  });
-
-  // ---------- Takt: nur rendern, wenn sichtbar; Qualität passt sich an ----------
-  let visible = true;
-  let raf = 0;
-  let last = performance.now();
-  let slow = 0, fast = 0;
-  let idleFrames = 0;
-  function frame(now) {
-    raf = 0;
-    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-    last = now;
-    scene.update(dt);
-    scene.render();
-    // langsame Geräte: Auflösung senken, schnelle wieder anheben
-    if (dt > 0.034) { slow++; fast = 0; } else if (dt < 0.019) { fast++; slow = Math.max(0, slow - 1); }
-    if (slow > 20 && scene.quality > 0.55) { scene.quality = Math.max(0.55, scene.quality - 0.15); scene.resize(); slow = 0; }
-    if (fast > 240 && scene.quality < 1) { scene.quality = Math.min(1, scene.quality + 0.1); scene.resize(); fast = 0; }
-    // Ruhe: Feuer und Rauch laufen weiter, aber mit halber Rate
-    idleFrames = scene.isAnimating() || drag ? 0 : idleFrames + 1;
-    if (!visible || document.hidden || halted) return;
-    // Foto steht: 3D nicht weiterrechnen (Akku), außer während der Überblendung
-    if (hero.classList.contains('is-photo') && now - photoT > 1400) return;
-    if (reduced && idleFrames > 2) return;
-    if (idleFrames > 90) { setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, 33); return; }
-    raf = requestAnimationFrame(frame);
-  }
-  // ohne 3D (kein WebGL) rufen die Bedienelemente wake() trotzdem auf: dann nichts tun
-  function wake() { if (!scene) return; if (!raf && visible && !halted && started) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  // Für automatische Tests: Zeit vorspulen und anhalten
-  let halted = false;
-  window.__anadoluHero = { scene, halt(seconds = 0) { halted = true; cancelAnimationFrame(raf); raf = 0; for (let i = 0; i < seconds * 20; i++) scene.update(0.05); scene.render(); }, resume() { halted = false; wake(); } };
-  watchVisible(hero, (v) => { visible = v; syncPhoto(); if (v) wake(); }, '0px');
-  document.addEventListener('visibilitychange', () => { syncPhoto(); wake(); });
-  new ResizeObserver(() => { layout(); wake(); }).observe(canvas);
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hero.classList.add('is-static'); visible = false; });
-  wake();
-  requestAnimationFrame(() => root.classList.add('hero-ready'));
 }
