@@ -1,0 +1,27 @@
+{
+  "_hinweis": "Stammdaten von Anadolu Kebap. Nach jeder Änderung: python3 tools/build.py. Tage: 0 = Sonntag … 6 = Samstag.",
+  "name": "Anadolu Kebap",
+  "fullName": "Anadolu Kebap Haus",
+  "alternateName": "Anadolu Kebap Bad Schussenried",
+  "street": "Wilhelm-Schussen-Straße 20",
+  "zip": "88427",
+  "city": "Bad Schussenried",
+  "region": "Baden-Württemberg",
+  "country": "DE",
+  "phone": "07583 941 33 66",
+  "phoneIntl": "+4975839413366",
+  "whatsapp": "4975839413366",
+  "url": "https://noexcusesngu.github.io/anadolu/",
+  "hours": [
+    { "day": 1, "open": "11:00", "close": "22:00" },
+    { "day": 2, "open": "11:00", "close": "22:00" },
+    { "day": 3, "open": "11:00", "close": "22:00" },
+    { "day": 4, "open": "11:00", "close": "22:00" },
+    { "day": 5, "open": "11:00", "close": "22:00" },
+    { "day": 6, "open": "11:00", "close": "22:00" },
+    { "day": 0, "open": "11:00", "close": "22:00" }
+  ],
+  "googleMaps": "https://www.google.com/maps/search/?api=1&query=Anadolu+Kebap%2C+Wilhelm-Schussen-Stra%C3%9Fe+20%2C+88427+Bad+Schussenried",
+  "appleMaps": "https://maps.apple.com/?q=Anadolu+Kebap&address=Wilhelm-Schussen-Stra%C3%9Fe+20%2C+88427+Bad+Schussenried",
+  "osm": "https://www.openstreetmap.org/search?query=Wilhelm-Schussen-Stra%C3%9Fe%2020%2C%2088427%20Bad%20Schussenried"
+}

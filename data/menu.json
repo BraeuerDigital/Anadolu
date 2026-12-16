@@ -1,0 +1,1401 @@
+{
+ "_hinweis": "Einzige Quelle der Speisekarte. Nach jeder Änderung: python3 tools/build.py. no = Nummer wie auf der Karte (wird angezeigt). price = Euro oder null (Preis folgt). family = Preis Familienpizza 40 cm. codes = Zusatzstoffe/Allergene laut gedruckter Karte, null = auf dem Foto nicht lesbar. veg nur, wenn laut Bezeichnung kein Fleisch und kein Fisch.",
+ "stand": "Gedruckte Karte (Flyer) und Tafel im Laden, Fotos vom 18.11.2026",
+ "legend": {
+  "additives": {
+   "1": "Antioxidationsmittel",
+   "2": "Konservierungsstoffe",
+   "3": "Farbstoffe",
+   "4": "Süßungsstoffe",
+   "5": "Koffein",
+   "6": "Geschwärzt",
+   "7": "Geschmacksverstärker",
+   "8": "Taurin",
+   "9": "Phosphate"
+  },
+  "allergens": {
+   "a": "Glutenhaltige Weizenprodukte",
+   "b": "Eiererzeugnisse",
+   "c": "Fischerzeugnisse",
+   "d": "Milcherzeugnisse",
+   "e": "Sellerie-Erzeugnisse",
+   "f": "Sesam-Erzeugnisse",
+   "g": "Schwefeldioxid und Sulfite",
+   "h": "Erdnuss-Erzeugnisse",
+   "i": "Lupinen-Erzeugnisse",
+   "k": "Schalenfrüchte-Erzeugnisse",
+   "l": "Senf-Erzeugnisse",
+   "m": "Sojabohnen-Erzeugnisse",
+   "n": "Weichtier-Erzeugnisse",
+   "o": "Krebstier-Erzeugnisse"
+  }
+ },
+ "notes": [
+  "Wir verwenden Rinder-Salami und Putenformfleischschinken.",
+  "Alle Teigwaren frisch zubereitet.",
+  "Änderungen, Druckfehler und Irrtümer vorbehalten. Abbildungen ähnlich."
+ ],
+ "upsell": {
+  "drinks": [
+   "g7",
+   "g1",
+   "g6",
+   "g5"
+  ],
+  "extras": [
+   "32",
+   "148",
+   "147"
+  ]
+ },
+ "categories": [
+  {
+   "id": "vorspeisen",
+   "name": "Vorspeisen",
+   "title": "Vorspeisen",
+   "note": "",
+   "items": [
+    {
+     "no": "01",
+     "name": "Pizzabrot",
+     "desc": "mit Knoblauch, Tomatensoße",
+     "price": 5.5,
+     "codes": "a,f",
+     "veg": true
+    },
+    {
+     "no": "02",
+     "name": "Knoblauchbrot",
+     "desc": "mit Knoblauch, Edamerkäse",
+     "price": 6.5,
+     "codes": "a,d,f",
+     "veg": true
+    },
+    {
+     "no": "03",
+     "name": "Knoblauchbrot",
+     "desc": "mit Knoblauch, Weichkäse, Edamerkäse",
+     "price": 7.5,
+     "codes": "a,d,f",
+     "veg": true
+    },
+    {
+     "no": "04",
+     "name": "Knoblauchbrot",
+     "desc": "mit Knoblauch, Weichkäse, Spinat, Edamerkäse",
+     "price": 8.0,
+     "codes": "a,d,f",
+     "veg": true
+    }
+   ]
+  },
+  {
+   "id": "salate",
+   "name": "Salate",
+   "title": "Salate",
+   "note": "",
+   "items": [
+    {
+     "no": "05",
+     "name": "Gemischter Salat",
+     "desc": "mit Eisbergsalat, Weißkraut, Rotkraut, Tomaten, Gurken, Zwiebeln, Edamerkäse, Ei, Joghurtsoße",
+     "price": 8.0,
+     "codes": "b,d",
+     "veg": true
+    },
+    {
+     "no": "06",
+     "name": "Bauernsalat",
+     "desc": "mit Eisbergsalat, Tomaten, Gurken, Paprika, Hirtenkäse, Mais, Ananas, Putenkeulenschinken, Ei, Knoblauchsoße",
+     "price": 8.5,
+     "codes": "1,2,3,7,a,b,d,e,m"
+    },
+    {
+     "no": "07",
+     "name": "Hawaii-Salat",
+     "desc": "mit Eisbergsalat, Tomaten, Gurken, Mais, Ananas, Putenkeulenschinken, Ei, Cocktail-Soße",
+     "price": 8.5,
+     "codes": "1,2,3,7,a,b,d,e,m"
+    },
+    {
+     "no": "08",
+     "name": "Tonno-Salat",
+     "desc": "mit Thunfisch, Eisbergsalat, Tomaten, Gurken, Zwiebeln, Paprika, Edamerkäse, Knoblauchsoße",
+     "price": 9.0,
+     "codes": "7,a,b,c,f,m"
+    },
+    {
+     "no": "09",
+     "name": "Italienischer Salat",
+     "desc": "mit Eisbergsalat, Tomaten, Gurken, Oliven, Putenkeulenschinken, Paprika, Ei, Joghurtsoße",
+     "price": 8.5,
+     "codes": "1,2,3,6,7,a,b,d,e,m"
+    },
+    {
+     "no": "10",
+     "name": "Schussenrieder Salat",
+     "desc": "mit gemischtem Salat, Drehspießfleisch und Knoblauchsoße",
+     "price": 9.0,
+     "codes": "1,2,3,7,a,b,d,e,m"
+    },
+    {
+     "no": "11",
+     "name": "Yasemin-Salat",
+     "desc": "mit Rindersalami, Putenkeulenschinken, Eisbergsalat, Tomaten, Gurken, Oliven, Edamerkäse, Mais, Ei, Joghurtsoße",
+     "price": 10.0,
+     "codes": "1,2,3,6,7,a,b,d,e,m"
+    },
+    {
+     "no": "12",
+     "name": "Salat-Chef",
+     "desc": "mit Eisbergsalat, Tomaten, Gurken, Mais, Ei, Rindersalami, Artischocken, Oliven, getrockneten Tomaten, Edamerkäse, Joghurtsoße",
+     "price": 11.0,
+     "codes": "1,2,3,6,7,a,b,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "nuggets",
+   "name": "Nuggets & Wings",
+   "title": "Nuggets / Wings",
+   "note": "",
+   "items": [
+    {
+     "no": "13",
+     "name": "Nuggets-Box",
+     "desc": "8 Stück",
+     "price": 7.5,
+     "codes": null
+    },
+    {
+     "no": "14",
+     "name": "Nuggets-Box",
+     "desc": "5 Stück, mit Pommes",
+     "price": 6.5,
+     "codes": null
+    },
+    {
+     "no": "15",
+     "name": "Nuggets-Teller",
+     "desc": "7 Stück, mit Pommes und Salat",
+     "price": 9.0,
+     "codes": null
+    },
+    {
+     "no": "16",
+     "name": "Chicken-Wings",
+     "desc": "6 Stück",
+     "price": 8.0,
+     "codes": null
+    },
+    {
+     "no": "17",
+     "name": "Chicken-Wings-Box",
+     "desc": "4 Stück, mit Pommes",
+     "price": 7.0,
+     "codes": null
+    },
+    {
+     "no": "18",
+     "name": "Chicken-Wings-Teller",
+     "desc": "7 Stück, mit Pommes und Salat",
+     "price": 9.5,
+     "codes": null
+    }
+   ]
+  },
+  {
+   "id": "burger",
+   "name": "Hamburger",
+   "title": "Hamburger",
+   "note": "",
+   "items": [
+    {
+     "no": "19",
+     "name": "Hamburger",
+     "desc": "",
+     "price": 7.5,
+     "codes": null
+    },
+    {
+     "no": "20",
+     "name": "Hamburger mit Pommes",
+     "desc": "",
+     "price": 10.5,
+     "codes": null
+    },
+    {
+     "no": "21",
+     "name": "Cheeseburger",
+     "desc": "mit Schmelzkäse",
+     "price": 8.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "22",
+     "name": "Cheeseburger mit Käse und Pommes",
+     "desc": "mit Schmelzkäse",
+     "price": 11.5,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "23",
+     "name": "Chiliburger mit Käse",
+     "desc": "mit Schmelzkäse",
+     "price": 9.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "24",
+     "name": "Chiliburger mit Käse und Pommes",
+     "desc": "mit Schmelzkäse",
+     "price": 12.5,
+     "codes": "7,a,f,m"
+    }
+   ]
+  },
+  {
+   "id": "drehspiess",
+   "name": "Drehspieß",
+   "title": "Drehspieß",
+   "note": "Wahlweise Hackfleischdrehspieß oder Puten-Hähnchenfleisch.",
+   "img": "konzept-doener",
+   "items": [
+    {
+     "no": "25",
+     "name": "Drehspieß",
+     "desc": "im Fladenbrot und Salat",
+     "price": 7.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "26",
+     "name": "Drehspieß mit Käse",
+     "desc": "mit Salat und Edamerkäse",
+     "price": 8.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "27",
+     "name": "Drehspieß vegetarisch",
+     "desc": "mit Edamerkäse",
+     "price": 6.5,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "veg": true
+    },
+    {
+     "no": "28",
+     "name": "Drehspieß-Box",
+     "desc": "mit Pommes",
+     "price": 7.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "29",
+     "name": "Sucuk Burger",
+     "desc": "mit türkischer Knoblauchwurst",
+     "price": 7.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "30",
+     "name": "Drehspieß Big",
+     "desc": "mit Salat",
+     "price": 8.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "31",
+     "name": "Drehspieß Big mit Käse",
+     "desc": "mit Salat und Edamerkäse",
+     "price": 9.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "32",
+     "name": "Pommes klein",
+     "desc": "",
+     "price": 3.5,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "33",
+     "name": "Pommes groß",
+     "desc": "",
+     "price": 5.5,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "34",
+     "name": "Drehspieß-Teller klein",
+     "desc": "mit Salat, Pommes oder Reis oder Bulgur",
+     "price": 10.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "35",
+     "name": "Drehspieß-Teller groß",
+     "desc": "mit Salat, Pommes oder Reis oder Bulgur",
+     "price": 12.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "duerum",
+   "name": "Dürüm",
+   "title": "Dürüm",
+   "note": "",
+   "items": [
+    {
+     "no": "36",
+     "name": "Dürüm",
+     "desc": "Drehspieß im Fladenbrot und Salat",
+     "price": 8.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "37",
+     "name": "Dürüm mit Käse",
+     "desc": "Drehspieß mit Salat und Edamerkäse",
+     "price": 9.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "38",
+     "name": "Dürüm vegetarisch",
+     "desc": "mit Edamerkäse",
+     "price": 7.0,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "39",
+     "name": "Dürüm-Sucuk",
+     "desc": "mit türkischer Knoblauchwurst",
+     "price": 8.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "40",
+     "name": "Reis-Box",
+     "desc": "nur Reis und Soße",
+     "price": 5.0,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "41",
+     "name": "Bulgur-Box",
+     "desc": "nur Bulgur und Soße",
+     "price": 5.0,
+     "codes": null,
+     "veg": true
+    }
+   ]
+  },
+  {
+   "id": "lahmacun",
+   "name": "Lahmacun",
+   "title": "Lahmacun",
+   "note": "",
+   "items": [
+    {
+     "no": "42",
+     "name": "Lahmacun",
+     "desc": "mit Salat",
+     "price": 7.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "43",
+     "name": "Lahmacun mit Drehspieß",
+     "desc": "und Salat",
+     "price": 8.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "44",
+     "name": "Lahmacun mit Drehspieß",
+     "desc": "Edamerkäse und Salat",
+     "price": 9.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "45",
+     "name": "Lahmacun mit Sucuk",
+     "desc": "und Salat",
+     "price": 8.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "46",
+     "name": "2 kleine Lahmacun",
+     "desc": "mit Zitronen und Petersilie",
+     "price": 7.5,
+     "codes": "7,a,f,m"
+    }
+   ]
+  },
+  {
+   "id": "falafel",
+   "name": "Falafel",
+   "title": "Falafel",
+   "note": "",
+   "items": [
+    {
+     "no": "47",
+     "name": "Falafel im Fladenbrot",
+     "desc": "mit Salat",
+     "price": 7.0,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "48",
+     "name": "Falafel im Fladenbrot mit Käse",
+     "desc": "mit Salat und Edamerkäse",
+     "price": 7.5,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "49",
+     "name": "Falafel Dürüm",
+     "desc": "mit Salat",
+     "price": 8.0,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "50",
+     "name": "Falafel Dürüm mit Käse",
+     "desc": "mit Salat und Edamerkäse",
+     "price": 8.5,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "51",
+     "name": "Falafel Box",
+     "desc": "mit Pommes oder Reis oder Bulgur",
+     "price": 7.0,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "52",
+     "name": "Falafel Teller klein",
+     "desc": "mit Pommes, Salat oder Reis oder Bulgur",
+     "price": 9.0,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "53",
+     "name": "Falafel Teller groß",
+     "desc": "mit Pommes, Salat oder Reis oder Bulgur",
+     "price": 11.5,
+     "codes": null,
+     "veg": true
+    }
+   ]
+  },
+  {
+   "id": "schnitzel",
+   "name": "Schnitzel",
+   "title": "Schnitzel",
+   "note": "",
+   "items": [
+    {
+     "no": "55",
+     "name": "Schnitzel Sandwich",
+     "desc": "",
+     "price": 7.0,
+     "codes": null
+    },
+    {
+     "no": "56",
+     "name": "Schnitzel Wiener Art",
+     "desc": "Pommes, Salat",
+     "price": 10.0,
+     "codes": null
+    },
+    {
+     "no": "57",
+     "name": "Rahmschnitzel",
+     "desc": "Pommes, Salat, Rahmsoße",
+     "price": 12.0,
+     "codes": null
+    },
+    {
+     "no": "58",
+     "name": "Jägerschnitzel",
+     "desc": "Pommes, Salat, Jägersoße",
+     "price": 13.5,
+     "codes": null
+    }
+   ]
+  },
+  {
+   "id": "pizza",
+   "name": "Pizza",
+   "title": "Pizzen",
+   "note": "Alle Pizzen enthalten Edamerkäse und Tomatensoße. Klein 30 cm, Familienpizza rund 40 cm.",
+   "img": "pizza-salami",
+   "sizes": [
+    "30 cm",
+    "40 cm"
+   ],
+   "items": [
+    {
+     "no": "59",
+     "name": "Pizza Margherita",
+     "desc": "",
+     "price": 8,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 16
+    },
+    {
+     "no": "60",
+     "name": "Pizza Oslo",
+     "desc": "mit Zwiebeln, Knoblauch",
+     "price": 8.5,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 17
+    },
+    {
+     "no": "61",
+     "name": "Pizza Funghi",
+     "desc": "mit Pilzen",
+     "price": 8.5,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 17
+    },
+    {
+     "no": "62",
+     "name": "Pizza Mais",
+     "desc": "",
+     "price": 8,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 16
+    },
+    {
+     "no": "63",
+     "name": "Pizza Spinat",
+     "desc": "mit Knoblauch",
+     "price": 9,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 18
+    },
+    {
+     "no": "64",
+     "name": "Pizza Artischocken",
+     "desc": "",
+     "price": 8.5,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 17
+    },
+    {
+     "no": "65",
+     "name": "Pizza Mozzarella",
+     "desc": "mit Mais",
+     "price": 8.5,
+     "codes": "a,f,m",
+     "veg": true,
+     "family": 17
+    },
+    {
+     "no": "66",
+     "name": "Pizza Gorgonzola",
+     "desc": "",
+     "price": 8.5,
+     "codes": "a,d,f,m",
+     "veg": true,
+     "family": 17
+    },
+    {
+     "no": "67",
+     "name": "Pizza Salami",
+     "desc": "Rindersalami",
+     "price": 8.5,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 17
+    },
+    {
+     "no": "68",
+     "name": "Pizza Salami-Funghi",
+     "desc": "Rindersalami, Pilze",
+     "price": 9,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 18
+    },
+    {
+     "no": "69",
+     "name": "Pizza Prosciutto",
+     "desc": "Putenkeulenschinken",
+     "price": 8,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 16
+    },
+    {
+     "no": "70",
+     "name": "Pizza Tonno",
+     "desc": "Thunfisch, Zwiebeln, Knoblauch",
+     "price": 9,
+     "codes": "a,c,f,m",
+     "family": 18
+    },
+    {
+     "no": "71",
+     "name": "Pizza Tonno Cipollo",
+     "desc": "Thunfisch, Zwiebeln, Mais, Knoblauch",
+     "price": 9.5,
+     "codes": "a,c,f,m",
+     "family": 19
+    },
+    {
+     "no": "72",
+     "name": "Pizza Sucuk",
+     "desc": "Türk. Knoblauchwurst, Zwiebeln",
+     "price": 9,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 18
+    },
+    {
+     "no": "73",
+     "name": "Pizza Puglia",
+     "desc": "Putenkeulenschinken, Pilze, Zwiebeln",
+     "price": 9,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 18
+    },
+    {
+     "no": "74",
+     "name": "Pizza Maco",
+     "desc": "Thunfisch, Rindersalami, Putenkeulenschinken",
+     "price": 10.5,
+     "codes": "1,2,3,6,7,a,c,d,e,m",
+     "family": 21
+    },
+    {
+     "no": "75",
+     "name": "Pizza Kebap",
+     "desc": "Drehspieß, Zwiebeln",
+     "price": 10,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 20
+    },
+    {
+     "no": "76",
+     "name": "Pizza Özgür",
+     "desc": "Drehspieß, Pilze, Peperoni, Zwiebeln",
+     "price": 11.5,
+     "codes": "1,2,3,6,7,a,d,e,m",
+     "family": 23
+    },
+    {
+     "no": "77",
+     "name": "Pizza Maho",
+     "desc": "Drehspieß, Sucuk, Zwiebeln",
+     "price": 10.5,
+     "codes": null,
+     "family": 21
+    },
+    {
+     "no": "78",
+     "name": "Pizza Prosciutto-Salami",
+     "desc": "Rindersalami, Putenkeulenschinken",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "79",
+     "name": "Pizza Halat",
+     "desc": "Paprika, Peperoni, Zwiebeln, Mais",
+     "price": 9,
+     "codes": null,
+     "veg": true,
+     "family": 18
+    },
+    {
+     "no": "80",
+     "name": "Pizza Vegetarisch",
+     "desc": "Pilze, Paprika, Peperoni, Mais, Oliven, Edamerkäse",
+     "price": 9,
+     "codes": null,
+     "veg": true,
+     "family": 18
+    },
+    {
+     "no": "81",
+     "name": "Pizza Frutti di Mare",
+     "desc": "Meeresfrüchte, Knoblauch",
+     "price": 11,
+     "codes": null,
+     "family": 22
+    },
+    {
+     "no": "82",
+     "name": "Pizza Scampi",
+     "desc": "Scampi, Knoblauch",
+     "price": 11,
+     "codes": null,
+     "family": 22
+    },
+    {
+     "no": "83",
+     "name": "Pizza Stagioni",
+     "desc": "Rindersalami, Putenkeulenschinken, Pilze, Artischocken",
+     "price": 11,
+     "codes": null,
+     "family": 22
+    },
+    {
+     "no": "84",
+     "name": "Pizza Cano",
+     "desc": "Putenkeulenschinken, Ei, Zwiebeln, Knoblauch",
+     "price": 10,
+     "codes": null,
+     "family": 20
+    },
+    {
+     "no": "85",
+     "name": "Pizza Hawaii",
+     "desc": "Putenkeulenschinken, Ananas",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "86",
+     "name": "Pizza Sami Spezial",
+     "desc": "Rindersalami, Paprika, Mais",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "87",
+     "name": "Pizza Ayhan Spezial",
+     "desc": "Rindersalami, Oliven, Pilze, Peperoni",
+     "price": 10,
+     "codes": null,
+     "family": 20
+    },
+    {
+     "no": "88",
+     "name": "Pizza Vier-Jahreszeiten",
+     "desc": "Gorgonzola, Mozzarella, Edamerkäse, Hirtenkäse",
+     "price": 9.5,
+     "codes": null,
+     "veg": true,
+     "family": 19
+    },
+    {
+     "no": "89",
+     "name": "Pizza Aryan",
+     "desc": "Rindersalami, Putenkeulenschinken, Ei",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "90",
+     "name": "Pizza Quattro Stagioni",
+     "desc": "Rindersalami, Putenkeulenschinken, Pilze, Artischocken",
+     "price": 10.5,
+     "codes": null,
+     "family": 21
+    },
+    {
+     "no": "91",
+     "name": "Pizza Diavolo",
+     "desc": "Rindersalami, Peperoni, Pilze",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "92",
+     "name": "Pizza Jalapeños",
+     "desc": "Rindersalami, Jalapeños, Mais",
+     "price": 9.5,
+     "codes": null,
+     "family": 19
+    },
+    {
+     "no": "93",
+     "name": "Pizza Milano",
+     "desc": "Rindersalami, Putenkeulenschinken, Peperoni",
+     "price": 9,
+     "codes": null,
+     "family": 18
+    },
+    {
+     "no": "94",
+     "name": "Pizza Salami-Peperoni",
+     "desc": "Rindersalami, Zwiebeln, Peperoni, Knoblauch, Paprikapulver",
+     "price": 9,
+     "codes": null,
+     "family": 18
+    },
+    {
+     "no": "95",
+     "name": "Pizza Kebap Spezial",
+     "desc": "Drehspieß, Zwiebeln, grüner Salat, Tomaten",
+     "price": 12,
+     "codes": null,
+     "family": 24
+    },
+    {
+     "no": "96",
+     "name": "Pizza Tonno Spezial",
+     "desc": "Thunfisch, Zwiebeln, Gurke, grüner Salat, Tomaten",
+     "price": 12,
+     "codes": null,
+     "family": 24
+    },
+    {
+     "no": "97",
+     "name": "Pizza Yoyo Spezial",
+     "desc": "Drehspieß, Tomaten, Peperoni, Zwiebeln, pikantes Dressing, überzogen mit Teig, Tomatensoße",
+     "price": 12.5,
+     "codes": null,
+     "family": 25
+    },
+    {
+     "no": "98",
+     "name": "Pizza Ufo Spezial",
+     "desc": "Rindersalami, Putenkeulenschinken, Pilze, Mais, Paprika, pikantes Dressing, überzogen mit Teig, Tomatensoße",
+     "price": 12.5,
+     "codes": null,
+     "family": 25
+    },
+    {
+     "no": "99",
+     "name": "Pizza Hosnow",
+     "desc": "Drehspieß, Sucuk, Zwiebeln, Paprikapulver",
+     "price": 11,
+     "codes": null,
+     "family": 22
+    }
+   ]
+  },
+  {
+   "id": "pide",
+   "name": "Pide",
+   "title": "Pide",
+   "note": "",
+   "items": [
+    {
+     "no": "100",
+     "name": "Pide Käse",
+     "desc": "Hirtenkäse, Edamerkäse",
+     "price": 7.5,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "101",
+     "name": "Pide Spinat",
+     "desc": "Spinat, Hirtenkäse, Edamerkäse, Knoblauch",
+     "price": 9.5,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "102",
+     "name": "Pide Kebap",
+     "desc": "Drehspieß, Edamerkäse, Zwiebeln",
+     "price": 10.0,
+     "codes": null
+    },
+    {
+     "no": "103",
+     "name": "Pide Spezial",
+     "desc": "Rindersalami, Putenkeulenschinken, Edamerkäse",
+     "price": 9.5,
+     "codes": null
+    },
+    {
+     "no": "104",
+     "name": "Pide Sucuk",
+     "desc": "Türk. Knoblauchwurst, Edamerkäse, Ei",
+     "price": 8.5,
+     "codes": null
+    },
+    {
+     "no": "105",
+     "name": "Pide Spezial Ayhan",
+     "desc": "Rindersalami, Putenkeulenschinken, Sucuk",
+     "price": 10.5,
+     "codes": null
+    },
+    {
+     "no": "106",
+     "name": "Pide Vegetarisch",
+     "desc": "Pilze, Paprika, Mais, Zwiebeln",
+     "price": 8.0,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "107",
+     "name": "Pide Lahmacun",
+     "desc": "Rinderhackfleisch, Edamerkäse",
+     "price": 9.5,
+     "codes": null
+    },
+    {
+     "no": "108",
+     "name": "Pide Kusbasi",
+     "desc": "Rindfleisch, grüne Paprika, Tomaten, Petersilie",
+     "price": 9.5,
+     "codes": null
+    },
+    {
+     "no": "109",
+     "name": "Pide Kusbasi Spezial",
+     "desc": "Rindfleisch, grüne Paprika, Tomaten, Petersilie, Edamerkäse",
+     "price": 10.5,
+     "codes": null
+    },
+    {
+     "no": "110",
+     "name": "Pide Lahmacun",
+     "desc": "Rinderhackfleisch, Edamerkäse, Ei",
+     "price": 9.0,
+     "codes": null
+    },
+    {
+     "no": "111",
+     "name": "Pide Tonno",
+     "desc": "Thunfisch, Edamerkäse, Zwiebeln, Knoblauch",
+     "price": 8.5,
+     "codes": null
+    },
+    {
+     "no": "112",
+     "name": "Pide (Etli Ekmek)",
+     "desc": "Rinderhackfleisch, Tomaten, grüne Paprika, Zwiebel, Petersilie",
+     "price": 8.0,
+     "codes": null
+    }
+   ]
+  },
+  {
+   "id": "pasta",
+   "name": "Nudeln & Pasta",
+   "title": "Nudeln – Pasta",
+   "note": "",
+   "items": [
+    {
+     "no": "113",
+     "name": "Rigatoni Napoli",
+     "desc": "Nudeln, Tomatensoße und mit Edamerkäse überbacken",
+     "price": 8.5,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "114",
+     "name": "Tortellini a la Panna",
+     "desc": "Tortellini mit Sahnesoße, Putenkeulenschinken und mit Edamerkäse überbacken",
+     "price": 9.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "115",
+     "name": "Pasta Amara Spezial",
+     "desc": "Nudeln, Drehspieß, Tomatensoße, Sahnesoße, Paprika, Zwiebeln, Edamerkäse",
+     "price": 9.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "116",
+     "name": "Pasta Kuzel",
+     "desc": "Nudeln, Tomatensoße, Sahnesoße, getrocknete Tomaten, Paprika, Pilze, Putenkeulenschinken und mit Edamerkäse überbacken",
+     "price": 9.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "117",
+     "name": "Pasta Vegi",
+     "desc": "Nudeln, Pilze, Paprika, Oliven, Mais, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken",
+     "price": 9.0,
+     "codes": "6,a",
+     "veg": true
+    },
+    {
+     "no": "118",
+     "name": "Pasta Scampi (Spaghetti)",
+     "desc": "Nudeln, Scampi, frischer Knoblauch, Paprika, Peperoni, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken",
+     "price": 10.5,
+     "codes": "a"
+    },
+    {
+     "no": "119",
+     "name": "Spaghetti Bolognese",
+     "desc": "Nudeln, Rinderhackfleisch, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken",
+     "price": 10.5,
+     "codes": "a"
+    }
+   ]
+  },
+  {
+   "id": "koefte",
+   "name": "Köfte",
+   "title": "Köfte",
+   "note": "",
+   "img": "koefte-teller",
+   "items": [
+    {
+     "no": "120",
+     "name": "Köfte im Fladenbrot",
+     "desc": "und Salat",
+     "price": 8.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "121",
+     "name": "Köfte Dürüm",
+     "desc": "mit Salat",
+     "price": 9.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "122",
+     "name": "Köfte Lahmacun",
+     "desc": "mit Salat",
+     "price": 9.0,
+     "codes": "7,a,f,m"
+    },
+    {
+     "no": "123",
+     "name": "Köfte Box mit Pommes",
+     "desc": "oder Reis oder Bulgur",
+     "price": 8.0,
+     "codes": null
+    },
+    {
+     "no": "124",
+     "name": "Köfte-Teller klein",
+     "desc": "mit Salat und Pommes oder Reis oder Bulgur",
+     "price": 11.0,
+     "codes": null
+    },
+    {
+     "no": "125",
+     "name": "Köfte-Teller groß",
+     "desc": "mit Salat und Pommes oder Reis oder Bulgur",
+     "price": 13.0,
+     "codes": null
+    }
+   ]
+  },
+  {
+   "id": "menue",
+   "name": "Teller-Menü",
+   "title": "Teller-Menü mit Getränk",
+   "note": "Inklusive Getränk.",
+   "items": [
+    {
+     "no": "126",
+     "name": "Drehspießteller",
+     "desc": "mit Salat, Pommes oder Reis oder Bulgur + Getränk",
+     "price": 13.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "127",
+     "name": "Köfte-Teller",
+     "desc": "mit Salat, Pommes oder Reis oder Bulgur + Getränk",
+     "price": 14.0,
+     "codes": null
+    },
+    {
+     "no": "128",
+     "name": "Drehspieß",
+     "desc": "mit Salat, Pommes + Getränk",
+     "price": 11.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "129",
+     "name": "Dürüm",
+     "desc": "mit Salat, Pommes + Getränk",
+     "price": 12.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "130",
+     "name": "Lahmacun",
+     "desc": "mit Salat, Drehspieß, Pommes + Getränk",
+     "price": 13.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "131",
+     "name": "Falafel im Fladenbrot",
+     "desc": "mit Salat, Pommes + Getränk",
+     "price": 10.0,
+     "codes": null,
+     "veg": true
+    }
+   ]
+  },
+  {
+   "id": "tuerkisch",
+   "name": "Türkisches Essen",
+   "title": "Türkisches Essen",
+   "note": "",
+   "img": "beyti",
+   "items": [
+    {
+     "no": "132",
+     "name": "Iskender Kebap",
+     "desc": "Drehspieß, Tomatensoße, gehacktes Brötchen, Butter, Öl, grüne Paprika, Tomaten, Joghurt",
+     "price": 12.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "133",
+     "name": "Beyti Kebap",
+     "desc": "Adana Kebap im Dürüm mit Tomatensoße, Butter, Öl, Joghurt, grüner Paprika und Tomaten",
+     "price": 13.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "ueberbacken",
+   "name": "Kebap überbacken",
+   "title": "Kebap überbacken",
+   "note": "",
+   "items": [
+    {
+     "no": "134",
+     "name": "Kebap überbacken",
+     "desc": "Drehspieß, Zwiebel, Peperoni, Paprika, Tomatensoße, Sahnesoße",
+     "price": 10.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "135",
+     "name": "Kebap überbacken Spezial",
+     "desc": "Drehspieß, Zwiebel, Mais, Peperoni, Paprika, Tomatensoße, Sahnesoße",
+     "price": 12.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "136",
+     "name": "Kebap überbacken Spezial 2",
+     "desc": "Drehspieß, Edamerkäse, Oliven, Peperoni, Paprika, Tomatensoße, Sahnesoße",
+     "price": 12.0,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "calzone",
+   "name": "Calzone",
+   "title": "Calzone",
+   "note": "",
+   "items": [
+    {
+     "no": "137",
+     "name": "Calzone Kebap",
+     "desc": "Drehspieß, Tomatensoße, Edamerkäse, Pilze, Zwiebeln",
+     "price": 9.0,
+     "codes": "1,2,3,7,a,d,e,m"
+    },
+    {
+     "no": "138",
+     "name": "Calzone vegetarisch",
+     "desc": "Pilze, Mais, Oliven, Paprika, Edamerkäse",
+     "price": 8.0,
+     "codes": null,
+     "veg": true
+    },
+    {
+     "no": "139",
+     "name": "Calzone Schinken-Salami",
+     "desc": "Rindersalami, Putenkeulenschinken, Pilze, Mais, Edamerkäse",
+     "price": 9.0,
+     "codes": "1,2,3,6,7,a,d,e,m"
+    },
+    {
+     "no": "140",
+     "name": "Calzone Tonno",
+     "desc": "Thunfisch, Tomatensoße, Knoblauch, Oliven, Peperoni, Zwiebeln, Edamerkäse",
+     "price": 9.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    },
+    {
+     "no": "141",
+     "name": "Calzone Spezial",
+     "desc": "Drehspieß, Rindersalami, Putenkeulenschinken, Paprika, Tomatensoße, Edamerkäse",
+     "price": 11.5,
+     "codes": "1,2,3,7,a,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "rollo",
+   "name": "Rollo überbacken",
+   "title": "Rollo überbacken",
+   "note": "",
+   "items": [
+    {
+     "no": "142",
+     "name": "Rollo Hawaii",
+     "desc": "Putenkeulenschinken, Ananas, Edamerkäse, Tomatensoße",
+     "price": 8.0,
+     "codes": "1,2,3,7,a,d,e,m"
+    },
+    {
+     "no": "143",
+     "name": "Rollo Prosciutto",
+     "desc": "Putenkeulenschinken, Rindersalami, Pilze, Paprika, Zwiebeln, Edamerkäse, Tomatensoße",
+     "price": 9.0,
+     "codes": "1,2,3,7,a,d,e,m"
+    },
+    {
+     "no": "144",
+     "name": "Rollo Kebap",
+     "desc": "Drehspieß, Zwiebeln, Peperoni, Edamerkäse, Tomatensoße",
+     "price": 9.5,
+     "codes": "1,2,3,7,a,d,e,m"
+    },
+    {
+     "no": "145",
+     "name": "Rollo Spezial",
+     "desc": "Drehspieß, Rindersalami, Putenkeulenschinken, Paprika, Edamerkäse, Tomatensoße",
+     "price": 10.5,
+     "codes": "1,2,3,7,a,d,e,m"
+    },
+    {
+     "no": "146",
+     "name": "Rollo Tonno",
+     "desc": "Thunfisch, Pilze, Paprika, Mais, Zwiebeln, Tomatensoße",
+     "price": 10.5,
+     "codes": "1,2,3,7,a,c,d,e,m"
+    }
+   ]
+  },
+  {
+   "id": "dessert",
+   "name": "Dessert",
+   "title": "Dessert",
+   "note": "",
+   "items": [
+    {
+     "no": "147",
+     "name": "Sütlaç",
+     "desc": "Milchreis",
+     "price": 3.5,
+     "codes": "7,a,f,m",
+     "veg": true
+    },
+    {
+     "no": "148",
+     "name": "Baklava",
+     "desc": "2 Stück",
+     "price": 5.0,
+     "codes": "7,a,f,m",
+     "veg": true
+    }
+   ]
+  },
+  {
+   "id": "getraenke",
+   "name": "Getränke",
+   "title": "Getränke",
+   "note": "Zuzüglich 0,25 € Pfand.",
+   "items": [
+    {
+     "no": "g1",
+     "name": "Coca-Cola",
+     "desc": "0,33 l",
+     "price": 2.5,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g2",
+     "name": "Fanta",
+     "desc": "0,33 l",
+     "price": 2.5,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g3",
+     "name": "Mezzo-Mix",
+     "desc": "0,33 l",
+     "price": 2.5,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g4",
+     "name": "Sprite",
+     "desc": "0,33 l",
+     "price": 2.5,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g5",
+     "name": "Apfelsaftschorle",
+     "desc": "0,5 l",
+     "price": 3.0,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g6",
+     "name": "Mineralwasser",
+     "desc": "0,5 l",
+     "price": 2.0,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g7",
+     "name": "Ayran",
+     "desc": "0,25 l",
+     "price": 2.0,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    },
+    {
+     "no": "g8",
+     "name": "Red Bull",
+     "desc": "0,25 l",
+     "price": 3.0,
+     "codes": null,
+     "veg": true,
+     "pfand": 0.25
+    }
+   ]
+  }
+ ]
+}
