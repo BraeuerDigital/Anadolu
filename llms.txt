@@ -1,0 +1,205 @@
+# Anadolu Kebap Haus
+
+> Türkische Spezialitäten, Döner, Pizza und Pide in Bad Schussenried.
+
+- Adresse: Wilhelm-Schussen-Straße 20, 88427 Bad Schussenried
+- Telefon und WhatsApp: 07583 941 33 66
+- Öffnungszeiten: Täglich 11–22 Uhr
+- Speisekarte: https://noexcusesngu.github.io/anadolu/speisekarte/
+
+## Speisekarte (Auszug)
+
+### Vorspeisen
+- Nr. 01 Pizzabrot mit Knoblauch, Tomatensoße: 5,50 €
+- Nr. 02 Knoblauchbrot mit Knoblauch, Edamerkäse: 6,50 €
+- Nr. 03 Knoblauchbrot mit Knoblauch, Weichkäse, Edamerkäse: 7,50 €
+- Nr. 04 Knoblauchbrot mit Knoblauch, Weichkäse, Spinat, Edamerkäse: 8,00 €
+
+### Salate
+- Nr. 05 Gemischter Salat mit Eisbergsalat, Weißkraut, Rotkraut, Tomaten, Gurken, Zwiebeln, Edamerkäse, Ei, Joghurtsoße: 8,00 €
+- Nr. 06 Bauernsalat mit Eisbergsalat, Tomaten, Gurken, Paprika, Hirtenkäse, Mais, Ananas, Putenkeulenschinken, Ei, Knoblauchsoße: 8,50 €
+- Nr. 07 Hawaii-Salat mit Eisbergsalat, Tomaten, Gurken, Mais, Ananas, Putenkeulenschinken, Ei, Cocktail-Soße: 8,50 €
+- Nr. 08 Tonno-Salat mit Thunfisch, Eisbergsalat, Tomaten, Gurken, Zwiebeln, Paprika, Edamerkäse, Knoblauchsoße: 9,00 €
+- Nr. 09 Italienischer Salat mit Eisbergsalat, Tomaten, Gurken, Oliven, Putenkeulenschinken, Paprika, Ei, Joghurtsoße: 8,50 €
+- Nr. 10 Schussenrieder Salat mit gemischtem Salat, Drehspießfleisch und Knoblauchsoße: 9,00 €
+- Nr. 11 Yasemin-Salat mit Rindersalami, Putenkeulenschinken, Eisbergsalat, Tomaten, Gurken, Oliven, Edamerkäse, Mais, Ei, Joghurtsoße: 10,00 €
+- Nr. 12 Salat-Chef mit Eisbergsalat, Tomaten, Gurken, Mais, Ei, Rindersalami, Artischocken, Oliven, getrockneten Tomaten, Edamerkäse, Joghurtsoße: 11,00 €
+
+### Nuggets / Wings
+- Nr. 13 Nuggets-Box 8 Stück: 7,50 €
+- Nr. 14 Nuggets-Box 5 Stück, mit Pommes: 6,50 €
+- Nr. 15 Nuggets-Teller 7 Stück, mit Pommes und Salat: 9,00 €
+- Nr. 16 Chicken-Wings 6 Stück: 8,00 €
+- Nr. 17 Chicken-Wings-Box 4 Stück, mit Pommes: 7,00 €
+- Nr. 18 Chicken-Wings-Teller 7 Stück, mit Pommes und Salat: 9,50 €
+
+### Hamburger
+- Nr. 19 Hamburger : 7,50 €
+- Nr. 20 Hamburger mit Pommes : 10,50 €
+- Nr. 21 Cheeseburger mit Schmelzkäse: 8,00 €
+- Nr. 22 Cheeseburger mit Käse und Pommes mit Schmelzkäse: 11,50 €
+- Nr. 23 Chiliburger mit Käse mit Schmelzkäse: 9,00 €
+- Nr. 24 Chiliburger mit Käse und Pommes mit Schmelzkäse: 12,50 €
+
+### Drehspieß
+- Nr. 25 Drehspieß im Fladenbrot und Salat: 7,00 €
+- Nr. 26 Drehspieß mit Käse mit Salat und Edamerkäse: 8,00 €
+- Nr. 27 Drehspieß vegetarisch mit Edamerkäse: 6,50 €
+- Nr. 28 Drehspieß-Box mit Pommes: 7,00 €
+- Nr. 29 Sucuk Burger mit türkischer Knoblauchwurst: 7,00 €
+- Nr. 30 Drehspieß Big mit Salat: 8,00 €
+- Nr. 31 Drehspieß Big mit Käse mit Salat und Edamerkäse: 9,00 €
+- Nr. 32 Pommes klein : 3,50 €
+- Nr. 33 Pommes groß : 5,50 €
+- Nr. 34 Drehspieß-Teller klein mit Salat, Pommes oder Reis oder Bulgur: 10,00 €
+- Nr. 35 Drehspieß-Teller groß mit Salat, Pommes oder Reis oder Bulgur: 12,00 €
+
+### Dürüm
+- Nr. 36 Dürüm Drehspieß im Fladenbrot und Salat: 8,00 €
+- Nr. 37 Dürüm mit Käse Drehspieß mit Salat und Edamerkäse: 9,00 €
+- Nr. 38 Dürüm vegetarisch mit Edamerkäse: 7,00 €
+- Nr. 39 Dürüm-Sucuk mit türkischer Knoblauchwurst: 8,00 €
+- Nr. 40 Reis-Box nur Reis und Soße: 5,00 €
+- Nr. 41 Bulgur-Box nur Bulgur und Soße: 5,00 €
+
+### Lahmacun
+- Nr. 42 Lahmacun mit Salat: 7,00 €
+- Nr. 43 Lahmacun mit Drehspieß und Salat: 8,00 €
+- Nr. 44 Lahmacun mit Drehspieß Edamerkäse und Salat: 9,00 €
+- Nr. 45 Lahmacun mit Sucuk und Salat: 8,00 €
+- Nr. 46 2 kleine Lahmacun mit Zitronen und Petersilie: 7,50 €
+
+### Falafel
+- Nr. 47 Falafel im Fladenbrot mit Salat: 7,00 €
+- Nr. 48 Falafel im Fladenbrot mit Käse mit Salat und Edamerkäse: 7,50 €
+- Nr. 49 Falafel Dürüm mit Salat: 8,00 €
+- Nr. 50 Falafel Dürüm mit Käse mit Salat und Edamerkäse: 8,50 €
+- Nr. 51 Falafel Box mit Pommes oder Reis oder Bulgur: 7,00 €
+- Nr. 52 Falafel Teller klein mit Pommes, Salat oder Reis oder Bulgur: 9,00 €
+- Nr. 53 Falafel Teller groß mit Pommes, Salat oder Reis oder Bulgur: 11,50 €
+
+### Schnitzel
+- Nr. 55 Schnitzel Sandwich : 7,00 €
+- Nr. 56 Schnitzel Wiener Art Pommes, Salat: 10,00 €
+- Nr. 57 Rahmschnitzel Pommes, Salat, Rahmsoße: 12,00 €
+- Nr. 58 Jägerschnitzel Pommes, Salat, Jägersoße: 13,50 €
+
+### Pizzen
+- Nr. 59 Pizza Margherita : 8,00 € / 40 cm 16,00 €
+- Nr. 60 Pizza Oslo mit Zwiebeln, Knoblauch: 8,50 € / 40 cm 17,00 €
+- Nr. 61 Pizza Funghi mit Pilzen: 8,50 € / 40 cm 17,00 €
+- Nr. 62 Pizza Mais : 8,00 € / 40 cm 16,00 €
+- Nr. 63 Pizza Spinat mit Knoblauch: 9,00 € / 40 cm 18,00 €
+- Nr. 64 Pizza Artischocken : 8,50 € / 40 cm 17,00 €
+- Nr. 65 Pizza Mozzarella mit Mais: 8,50 € / 40 cm 17,00 €
+- Nr. 66 Pizza Gorgonzola : 8,50 € / 40 cm 17,00 €
+- Nr. 67 Pizza Salami Rindersalami: 8,50 € / 40 cm 17,00 €
+- Nr. 68 Pizza Salami-Funghi Rindersalami, Pilze: 9,00 € / 40 cm 18,00 €
+- Nr. 69 Pizza Prosciutto Putenkeulenschinken: 8,00 € / 40 cm 16,00 €
+- Nr. 70 Pizza Tonno Thunfisch, Zwiebeln, Knoblauch: 9,00 € / 40 cm 18,00 €
+- Nr. 71 Pizza Tonno Cipollo Thunfisch, Zwiebeln, Mais, Knoblauch: 9,50 € / 40 cm 19,00 €
+- Nr. 72 Pizza Sucuk Türk. Knoblauchwurst, Zwiebeln: 9,00 € / 40 cm 18,00 €
+- Nr. 73 Pizza Puglia Putenkeulenschinken, Pilze, Zwiebeln: 9,00 € / 40 cm 18,00 €
+- Nr. 74 Pizza Maco Thunfisch, Rindersalami, Putenkeulenschinken: 10,50 € / 40 cm 21,00 €
+- Nr. 75 Pizza Kebap Drehspieß, Zwiebeln: 10,00 € / 40 cm 20,00 €
+- Nr. 76 Pizza Özgür Drehspieß, Pilze, Peperoni, Zwiebeln: 11,50 € / 40 cm 23,00 €
+- Nr. 77 Pizza Maho Drehspieß, Sucuk, Zwiebeln: 10,50 € / 40 cm 21,00 €
+- Nr. 78 Pizza Prosciutto-Salami Rindersalami, Putenkeulenschinken: 9,50 € / 40 cm 19,00 €
+- Nr. 79 Pizza Halat Paprika, Peperoni, Zwiebeln, Mais: 9,00 € / 40 cm 18,00 €
+- Nr. 80 Pizza Vegetarisch Pilze, Paprika, Peperoni, Mais, Oliven, Edamerkäse: 9,00 € / 40 cm 18,00 €
+- Nr. 81 Pizza Frutti di Mare Meeresfrüchte, Knoblauch: 11,00 € / 40 cm 22,00 €
+- Nr. 82 Pizza Scampi Scampi, Knoblauch: 11,00 € / 40 cm 22,00 €
+- Nr. 83 Pizza Stagioni Rindersalami, Putenkeulenschinken, Pilze, Artischocken: 11,00 € / 40 cm 22,00 €
+- Nr. 84 Pizza Cano Putenkeulenschinken, Ei, Zwiebeln, Knoblauch: 10,00 € / 40 cm 20,00 €
+- Nr. 85 Pizza Hawaii Putenkeulenschinken, Ananas: 9,50 € / 40 cm 19,00 €
+- Nr. 86 Pizza Sami Spezial Rindersalami, Paprika, Mais: 9,50 € / 40 cm 19,00 €
+- Nr. 87 Pizza Ayhan Spezial Rindersalami, Oliven, Pilze, Peperoni: 10,00 € / 40 cm 20,00 €
+- Nr. 88 Pizza Vier-Jahreszeiten Gorgonzola, Mozzarella, Edamerkäse, Hirtenkäse: 9,50 € / 40 cm 19,00 €
+- Nr. 89 Pizza Aryan Rindersalami, Putenkeulenschinken, Ei: 9,50 € / 40 cm 19,00 €
+- Nr. 90 Pizza Quattro Stagioni Rindersalami, Putenkeulenschinken, Pilze, Artischocken: 10,50 € / 40 cm 21,00 €
+- Nr. 91 Pizza Diavolo Rindersalami, Peperoni, Pilze: 9,50 € / 40 cm 19,00 €
+- Nr. 92 Pizza Jalapeños Rindersalami, Jalapeños, Mais: 9,50 € / 40 cm 19,00 €
+- Nr. 93 Pizza Milano Rindersalami, Putenkeulenschinken, Peperoni: 9,00 € / 40 cm 18,00 €
+- Nr. 94 Pizza Salami-Peperoni Rindersalami, Zwiebeln, Peperoni, Knoblauch, Paprikapulver: 9,00 € / 40 cm 18,00 €
+- Nr. 95 Pizza Kebap Spezial Drehspieß, Zwiebeln, grüner Salat, Tomaten: 12,00 € / 40 cm 24,00 €
+- Nr. 96 Pizza Tonno Spezial Thunfisch, Zwiebeln, Gurke, grüner Salat, Tomaten: 12,00 € / 40 cm 24,00 €
+- Nr. 97 Pizza Yoyo Spezial Drehspieß, Tomaten, Peperoni, Zwiebeln, pikantes Dressing, überzogen mit Teig, Tomatensoße: 12,50 € / 40 cm 25,00 €
+- Nr. 98 Pizza Ufo Spezial Rindersalami, Putenkeulenschinken, Pilze, Mais, Paprika, pikantes Dressing, überzogen mit Teig, Tomatensoße: 12,50 € / 40 cm 25,00 €
+- Nr. 99 Pizza Hosnow Drehspieß, Sucuk, Zwiebeln, Paprikapulver: 11,00 € / 40 cm 22,00 €
+
+### Pide
+- Nr. 100 Pide Käse Hirtenkäse, Edamerkäse: 7,50 €
+- Nr. 101 Pide Spinat Spinat, Hirtenkäse, Edamerkäse, Knoblauch: 9,50 €
+- Nr. 102 Pide Kebap Drehspieß, Edamerkäse, Zwiebeln: 10,00 €
+- Nr. 103 Pide Spezial Rindersalami, Putenkeulenschinken, Edamerkäse: 9,50 €
+- Nr. 104 Pide Sucuk Türk. Knoblauchwurst, Edamerkäse, Ei: 8,50 €
+- Nr. 105 Pide Spezial Ayhan Rindersalami, Putenkeulenschinken, Sucuk: 10,50 €
+- Nr. 106 Pide Vegetarisch Pilze, Paprika, Mais, Zwiebeln: 8,00 €
+- Nr. 107 Pide Lahmacun Rinderhackfleisch, Edamerkäse: 9,50 €
+- Nr. 108 Pide Kusbasi Rindfleisch, grüne Paprika, Tomaten, Petersilie: 9,50 €
+- Nr. 109 Pide Kusbasi Spezial Rindfleisch, grüne Paprika, Tomaten, Petersilie, Edamerkäse: 10,50 €
+- Nr. 110 Pide Lahmacun Rinderhackfleisch, Edamerkäse, Ei: 9,00 €
+- Nr. 111 Pide Tonno Thunfisch, Edamerkäse, Zwiebeln, Knoblauch: 8,50 €
+- Nr. 112 Pide (Etli Ekmek) Rinderhackfleisch, Tomaten, grüne Paprika, Zwiebel, Petersilie: 8,00 €
+
+### Nudeln – Pasta
+- Nr. 113 Rigatoni Napoli Nudeln, Tomatensoße und mit Edamerkäse überbacken: 8,50 €
+- Nr. 114 Tortellini a la Panna Tortellini mit Sahnesoße, Putenkeulenschinken und mit Edamerkäse überbacken: 9,00 €
+- Nr. 115 Pasta Amara Spezial Nudeln, Drehspieß, Tomatensoße, Sahnesoße, Paprika, Zwiebeln, Edamerkäse: 9,50 €
+- Nr. 116 Pasta Kuzel Nudeln, Tomatensoße, Sahnesoße, getrocknete Tomaten, Paprika, Pilze, Putenkeulenschinken und mit Edamerkäse überbacken: 9,50 €
+- Nr. 117 Pasta Vegi Nudeln, Pilze, Paprika, Oliven, Mais, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken: 9,00 €
+- Nr. 118 Pasta Scampi (Spaghetti) Nudeln, Scampi, frischer Knoblauch, Paprika, Peperoni, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken: 10,50 €
+- Nr. 119 Spaghetti Bolognese Nudeln, Rinderhackfleisch, Tomatensoße, Sahnesoße und mit Edamerkäse überbacken: 10,50 €
+
+### Köfte
+- Nr. 120 Köfte im Fladenbrot und Salat: 8,00 €
+- Nr. 121 Köfte Dürüm mit Salat: 9,00 €
+- Nr. 122 Köfte Lahmacun mit Salat: 9,00 €
+- Nr. 123 Köfte Box mit Pommes oder Reis oder Bulgur: 8,00 €
+- Nr. 124 Köfte-Teller klein mit Salat und Pommes oder Reis oder Bulgur: 11,00 €
+- Nr. 125 Köfte-Teller groß mit Salat und Pommes oder Reis oder Bulgur: 13,00 €
+
+### Teller-Menü mit Getränk
+- Nr. 126 Drehspießteller mit Salat, Pommes oder Reis oder Bulgur + Getränk: 13,00 €
+- Nr. 127 Köfte-Teller mit Salat, Pommes oder Reis oder Bulgur + Getränk: 14,00 €
+- Nr. 128 Drehspieß mit Salat, Pommes + Getränk: 11,50 €
+- Nr. 129 Dürüm mit Salat, Pommes + Getränk: 12,50 €
+- Nr. 130 Lahmacun mit Salat, Drehspieß, Pommes + Getränk: 13,00 €
+- Nr. 131 Falafel im Fladenbrot mit Salat, Pommes + Getränk: 10,00 €
+
+### Türkisches Essen
+- Nr. 132 Iskender Kebap Drehspieß, Tomatensoße, gehacktes Brötchen, Butter, Öl, grüne Paprika, Tomaten, Joghurt: 12,50 €
+- Nr. 133 Beyti Kebap Adana Kebap im Dürüm mit Tomatensoße, Butter, Öl, Joghurt, grüner Paprika und Tomaten: 13,50 €
+
+### Kebap überbacken
+- Nr. 134 Kebap überbacken Drehspieß, Zwiebel, Peperoni, Paprika, Tomatensoße, Sahnesoße: 10,00 €
+- Nr. 135 Kebap überbacken Spezial Drehspieß, Zwiebel, Mais, Peperoni, Paprika, Tomatensoße, Sahnesoße: 12,00 €
+- Nr. 136 Kebap überbacken Spezial 2 Drehspieß, Edamerkäse, Oliven, Peperoni, Paprika, Tomatensoße, Sahnesoße: 12,00 €
+
+### Calzone
+- Nr. 137 Calzone Kebap Drehspieß, Tomatensoße, Edamerkäse, Pilze, Zwiebeln: 9,00 €
+- Nr. 138 Calzone vegetarisch Pilze, Mais, Oliven, Paprika, Edamerkäse: 8,00 €
+- Nr. 139 Calzone Schinken-Salami Rindersalami, Putenkeulenschinken, Pilze, Mais, Edamerkäse: 9,00 €
+- Nr. 140 Calzone Tonno Thunfisch, Tomatensoße, Knoblauch, Oliven, Peperoni, Zwiebeln, Edamerkäse: 9,50 €
+- Nr. 141 Calzone Spezial Drehspieß, Rindersalami, Putenkeulenschinken, Paprika, Tomatensoße, Edamerkäse: 11,50 €
+
+### Rollo überbacken
+- Nr. 142 Rollo Hawaii Putenkeulenschinken, Ananas, Edamerkäse, Tomatensoße: 8,00 €
+- Nr. 143 Rollo Prosciutto Putenkeulenschinken, Rindersalami, Pilze, Paprika, Zwiebeln, Edamerkäse, Tomatensoße: 9,00 €
+- Nr. 144 Rollo Kebap Drehspieß, Zwiebeln, Peperoni, Edamerkäse, Tomatensoße: 9,50 €
+- Nr. 145 Rollo Spezial Drehspieß, Rindersalami, Putenkeulenschinken, Paprika, Edamerkäse, Tomatensoße: 10,50 €
+- Nr. 146 Rollo Tonno Thunfisch, Pilze, Paprika, Mais, Zwiebeln, Tomatensoße: 10,50 €
+
+### Dessert
+- Nr. 147 Sütlaç Milchreis: 3,50 €
+- Nr. 148 Baklava 2 Stück: 5,00 €
+
+### Getränke
+- Coca-Cola 0,33 l: 2,50 €
+- Fanta 0,33 l: 2,50 €
+- Mezzo-Mix 0,33 l: 2,50 €
+- Sprite 0,33 l: 2,50 €
+- Apfelsaftschorle 0,5 l: 3,00 €
+- Mineralwasser 0,5 l: 2,00 €
+- Ayran 0,25 l: 2,00 €
+- Red Bull 0,25 l: 3,00 €

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noexcusesngu.github.io/anadolu/sitemap.xml

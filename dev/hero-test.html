@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>html,body{margin:0;background:#000;height:100%}canvas{width:100vw;height:100vh;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { FoodScene } from '../assets/js/hero/scene.js';
+const q = new URLSearchParams(location.search);
+const c = document.getElementById('c');
+const s = new FoodScene(c, { low: q.has('low') });
+const st = { base: q.get('base') || 'doener', meat: q.get('meat') || 'kalb', veg: (q.get('veg') ?? 'salat,tomate,zwiebel,rotkraut').split(',').filter(Boolean), extras: (q.get('ex') || '').split(',').filter(Boolean), sauces: (q.get('sauce') ?? 'knoblauch').split(',').filter(Boolean) };
+await s.ready;
+s.apply(st, { instant: true });
+s.intro = 1; s.introT = 99;
+if (q.has('intro')) { s.introT = +q.get('intro'); s.intro = s.introT / 5.6; }
+if (q.has('yaw')) s.userYaw = +q.get('yaw');
+if (q.has('pitch')) s.userPitch = +q.get('pitch');
+if (q.has('roll')) { s.roll.p = s.roll.target = +q.get('roll'); }
+if (q.has('fin')) { s.finish.p = s.finish.target = +q.get('fin'); }
+for (let i = 0; i < (q.has('intro') ? 1 : 60); i++) s.update(q.has('intro') ? 0.001 : 1/30);
+s.snap = true;
+for (let i = 0; i < 3; i++) s.update(0.001);
+s.render();
+window.__done = true;
+window.__scene = s;
+</script></body></html>
