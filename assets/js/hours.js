@@ -96,6 +96,8 @@ export function initHours() {
       li.classList.toggle('is-today', Number(li.dataset.day) === today);
     }
   }
-  refresh();
-  setInterval(refresh, 30000);
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  function tick() { refresh(); setTimeout(tick,60020-Date.now()%60000); }
+  tick();
 }

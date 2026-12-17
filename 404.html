@@ -27,8 +27,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/gloock-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-sans-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/css/anadolu.css?v=studio2">
-<script type="module" src="assets/js/app.js?v=studio2"></script>
+<link rel="stylesheet" href="assets/css/anadolu.css?v=ofen3">
+<script type="module" src="assets/js/app.js?v=ofen3"></script>
 <!-- @ld --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Restaurant","@id":"https://braeuerdigital.github.io/Anadolu/#restaurant","name":"Anadolu Kebap Haus","alternateName":"Anadolu Kebap Bad Schussenried","url":"https://braeuerdigital.github.io/Anadolu/","telephone":"+4975839413366","image":"https://braeuerdigital.github.io/Anadolu/assets/img/og.jpg","logo":"https://braeuerdigital.github.io/Anadolu/assets/img/icon-512.png","servesCuisine":["Türkisch","Döner","Pizza","Pide","Lahmacun"],"priceRange":"€","hasMenu":"https://braeuerdigital.github.io/Anadolu/speisekarte/","acceptsReservations":false,"address":{"@type":"PostalAddress","streetAddress":"Wilhelm-Schussen-Straße 20","postalCode":"88427","addressLocality":"Bad Schussenried","addressRegion":"Baden-Württemberg","addressCountry":"DE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Monday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Tuesday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Wednesday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Thursday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"11:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"11:00","closes":"22:00"}]}]}</script><!-- /@ld -->
 </head><body>
 <!-- @sprite --><svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -81,9 +81,9 @@
 <div class="veil" data-veil aria-hidden="true"></div>
 <header class="top" data-top>
   <a class="top__logo" href="" aria-label="Anadolu Kebap – zur Startseite"><img class="top__mark" src="assets/img/logo-480.webp" srcset="assets/img/logo-480.webp 480w, assets/img/logo-960.webp 960w" sizes="(min-width: 900px) 220px, 160px" width="480" height="157" alt="Anadolu Kebap" decoding="async" loading="lazy"></a>
-  <p class="top__status"><span class="dot" aria-hidden="true"></span><span data-status>Täglich 11–22 Uhr</span></p>
+  <p class="top__status" role="status"><span class="dot" aria-hidden="true"></span><span data-status>Täglich 11–22 Uhr</span></p>
   <nav class="top__nav" aria-label="Hauptnavigation"><a href="speisekarte/">Speisekarte</a><a href="ueber-uns/">Über uns</a><a href="kontakt/">Kontakt</a></nav>
-  <button class="top__order" type="button" data-order-open aria-label="Bestellung ansehen"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span class="top__count" data-order-count hidden>0</span></button>
+  <button class="top__order" type="button" disabled data-order-open aria-label="Bestellung ansehen"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span class="top__count" data-order-count hidden>0</span></button>
   <button class="top__burger" type="button" aria-expanded="false" aria-controls="navi" data-navi-toggle>
     <span class="top__burger-label">Menü</span><span class="top__burger-icon" aria-hidden="true"><i></i><i></i></span>
   </button>
@@ -95,7 +95,7 @@
       <a href="impressum/">Impressum</a> <a href="datenschutz/">Datenschutz</a>
       <a href="tel:+4975839413366"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 07583 941 33 66</a>
       <span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Wilhelm-Schussen-Straße 20, 88427 Bad Schussenried</span>
-      <button type="button" class="link" data-order-open><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> Warenkorb</button>
+      <button type="button" class="link" disabled data-order-open><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> Warenkorb</button>
     </div>
   </nav>
 </div><!-- /@header -->
@@ -115,7 +115,7 @@
     <section class="foot__col" aria-labelledby="f-kontakt">
       <h2 class="foot__h" id="f-kontakt">Bestellen</h2>
       <p><a class="foot__big" href="tel:+4975839413366">07583 941 33 66</a></p>
-      <p><button type="button" class="foot__link" data-order-open><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> Warenkorb</button></p>
+      <p><button type="button" class="foot__link" disabled data-order-open><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> Warenkorb</button></p>
     </section>
     <nav class="foot__col" aria-label="Fußzeile">
       <h2 class="foot__h">Seiten</h2>
@@ -207,7 +207,7 @@
   </div>
 </dialog>
 <p class="visually-hidden" aria-live="polite" data-order-live></p>
-<button class="cartpill" type="button" data-order-open hidden>
+<button class="cartpill" type="button" disabled data-order-open hidden>
   <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span><b data-order-count>0</b> im Korb</span><b data-order-sum>0,00&nbsp;€</b><span class="cartpill__go">Bestellen <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
 </button><!-- /@order -->
 </body>

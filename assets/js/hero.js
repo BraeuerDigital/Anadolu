@@ -76,91 +76,96 @@ export async function initHero() {
     hero.querySelectorAll('[data-sum-link]').forEach((a) => { a.href = `${a.dataset.base}#nr-${no}`; });
   }
 
-  const photo = hero.querySelector('[data-photo]');
-  const pcfg = JSON.parse(photo.dataset.photo);
-  const stack = photo.querySelector('[data-stack]');
-  const pSmall = matchMedia('(max-width:760px)').matches;
-  const els = { base: {}, layer: {} };
-  const make = (cls, src) => {
-    const img = new Image();
-    img.className = cls;
-    img.alt = '';
-    img.src = pcfg.dir + src;
-    stack.append(img);
-    return img;
+  // Alle Koordinaten in Prozent der Bühne. Die unterste Lage bleibt
+  // auf dem Brett, jede weitere hebt die darüberliegenden Zutaten an.
+  const stage = hero.querySelector('[data-oven]');
+  const plates = new Map();
+  let prevBase;
+  const make = (key, file) => {
+    const node = document.createElement('div'), pic = new Image();
+    node.className = 'food-layer';
+    node.dataset.food = key;
+    pic.alt = '';
+    pic.src = 'assets/hero/ofen/' + file + '.webp';
+    node.append(pic);
+    stage.append(node);
+    plates.set(key,node);
+    return node;
   };
-  const imgFile = k => k + (pSmall ? '-s' : '') + '.webp';
-  let wrap, filling;
-  const buildWrap = () => {
-    if (wrap) return;
-    wrap = make('wrap-bread','yufka.jpg');
-    filling = document.createElement('div');
-    filling.className = 'wrap-fill';
-    stack.append(filling);
-    const meat = make('wrap-strip','fuellungen.png');
-    filling.append(meat);
-  };
-  for (const m of pcfg.bases) els.base[m] = make('stack__base',imgFile('basis-'+m));
-  pcfg.order.forEach((k,i)=>{
-    const el = make('stack__l',imgFile(k));
-    el.style.zIndex = i+5;
-    els.layer[k] = el;
-  });
-  const hot = make('stack__glut',imgFile('glut'));
-  hot.style.setProperty('--gh',pcfg.glut[3]);
-  let last = null;
-  function fall(el, delay = 0, out = false) {
+  function land(node, delay, leaving = false) {
+    const img = node.firstChild;
+    img.getAnimations().forEach(a=>a.cancel());
     if (reduced) return;
-    el.getAnimations().forEach(a => a.cancel());
-    const drop = Math.max(100,stack.clientHeight * .65);
-    const angle = Math.random()*14 - 7;
-    const frames = out ? [
-      {transform:'none',opacity:1},{transform:'translate(4%,-48%) rotate(5deg)',opacity:0}
+    const turn = Math.random()*12 - 6;
+    const fall = Math.max(105,stage.clientHeight*.55);
+    img.animate(leaving ? [
+      {opacity:1,transform:'none'},
+      {opacity:0,transform:'translate(8%,-60%) rotate(-7deg)'}
     ] : [
-      {transform:'translate(2%,-'+drop+'px) rotate('+angle+'deg)',opacity:0, easing:'cubic-bezier(.36,0,.8,.55)'},
-      {transform:'translateY(4%)',opacity:1,offset:.74,easing:'ease-out'},
-      {transform:'translateY(-3%)',offset:.87}, {transform:'none',opacity:1}
-    ];
-    el.animate(frames,{duration:out?250:480,delay,fill:'backwards'});
+      {opacity:0,transform:'translate(0,-'+fall+'px) rotate('+turn+'deg)',easing:'ease-in'},
+      {opacity:1,offset:.36},
+      {transform:'translateY(4%)',offset:.76,easing:'ease-out'},
+      {transform:'translateY(-4%)',offset:.9},
+      {transform:'none',opacity:1}
+    ],{duration:leaving?230:510,delay,fill:'backwards'}).finished.then(()=>{
+      if(leaving) {node.remove();plates.delete(node.dataset.food);}
+    }).catch(()=>{});
   }
-  function syncPhoto() {
-    const s = read();
-    const roll = s.base === 'duerum';
-    const meatChange = last && s.meat !== last.meat;
-    if (roll || meatChange) buildWrap();
-    const swap = last && last.base !== s.base;
-    stack.classList.toggle('is-wrap',roll);
-    const active = new Set([...s.veg,...s.extras,...s.sauces]);
-    const fullness = Math.min(1,(s.veg.length+s.extras.length*1.15+s.sauces.length*.4)/8);
-    stack.style.setProperty('--full',fullness);
-    for(const [m,img] of Object.entries(els.base)) img.classList.toggle('is-on',!roll && s.meat===m);
-    if(roll || meatChange) {
-      filling.firstChild.style.top = ({hack:'0%',haehnchen:'-100%',falafel:'-200%'})[s.meat];
-      if (swap || meatChange) {
-        fall(filling);
-        // Das Brot-Foto enthält die fertige Füllung. Das fallende Stück
-        // verschwindet beim Auftreffen hinter den vorderen Zutaten.
-        if (!roll && !reduced) filling.animate([
-          {opacity:1},{opacity:1,offset:.60},{opacity:0}
-        ],{duration:480});
+  function syncPhoto(){
+    const s=read(), wrap=s.base==='duerum', switched=prevBase!==s.base;
+    const seen=new Set();
+    let z=1, delay=0, adding=false;
+    const layer=(key,file,x,y,w,h,angle=0,moving=true)=>{
+      const old=plates.get(key), el=old || make(key,file);
+      seen.add(key);
+      const appear=!old || el.classList.contains('leaving') || switched;
+      el.classList.remove('leaving');
+      Object.assign(el.style,{left:x+'%',bottom:y+'%',width:w+'%',height:h+'%',rotate:angle+'deg',zIndex:z++});
+      if(appear && moving){
+        land(el,delay);
+        adding=true;
+        if(switched || !prevBase) delay+=72;
+      }
+    };
+    if(wrap) layer('wrap','yufka',5,17,90,35,-2,false);
+    else layer('bread','boden',10,16,80,22,1,false);
+    let at = wrap ? 25 : 23;
+    const green = (key,y,w,h,turn,dx=0) => {
+      if(!s.veg.includes(key) && !s.extras.includes(key)) return;
+      layer(key,key,(100-w)/2+dx,at+y,w,h,turn);
+      at += wrap?2.45:3.05;
+    };
+    green('salat',-1,86,17,-2);
+    green('weisskraut',-1,77,14,2,-2);
+    green('rotkraut',0,78,13,-3,3);
+    const falafel=s.meat==='falafel';
+    layer(s.meat,s.meat,wrap?12:9,at,wrap?76:82,falafel?22:18,wrap?-2:1);
+    at+=falafel?9:7;
+    green('zwiebel',-1,70,13,3,2);
+    green('tomate',0,73,14,-3,-1);
+    green('kaese',-1,67,13,1,-2);
+    green('peperoni',0,57,12,-4,4);
+    s.sauces.forEach((sauce,i)=>{
+      layer(sauce,sauce,13+4*i,at-2+i*2.6,72-i*5,12,[-1,3,-4][i]);
+    });
+    if(wrap){
+      layer('lip','yufka',5,17,90,35,-2,false);
+    }else{
+      const cover=Math.min(53,at+5+s.sauces.length*1.35);
+      layer('lid','deckel',10,cover,80,36,-2,false);
+      const lid=plates.get('lid');
+      if(!reduced && adding && prevBase && !switched){
+        lid.getAnimations().filter(a=>a instanceof Animation && a.effect?.target===lid && a.id==='open').forEach(a=>a.cancel());
+        lid.animate([{transform:'none'},{transform:'translateY(-24%) rotate(-4deg)',offset:.28},{transform:'translateY(-20%) rotate(-3deg)',offset:.58},{transform:'none'}],{id:'open',duration:650,easing:'ease-in-out'});
       }
     }
-    let count = 0;
-    for(const k of pcfg.order) {
-      const el = els.layer[k], want = active.has(k), prev = el.classList.contains('is-on');
-      const [x,y,w,h] = pcfg.layers[k];
-      const lift = fullness * (roll ? .105 : .063) * (1-y);
-      const box = roll ? [.09+x*.85, .26+y*.57-lift,w*.85,h*.57] : [x,y+.026-lift,w,h];
-      box.forEach((v,i)=>el.style.setProperty('--'+'xywh'[i],v));
-      el.classList.toggle('is-on',want);
-      if (want && (!prev || swap)) fall(el, (swap || !last) ? 160 + count++ * 85 : 0);
-      else if (!want && prev) fall(el,0,true);
+    for(const [key,el] of plates){
+      if(seen.has(key)||el.classList.contains('leaving'))continue;
+      if(reduced || switched || !el.firstChild.complete){el.remove();plates.delete(key);continue;}
+      el.classList.add('leaving');land(el,0,true);
     }
-    last = s;
+    prevBase=s.base;
   }
-  hero.classList.add('is-photo');
-  photo.classList.add('is-placed');
-  stack.classList.add('is-live');
   syncPhoto();
   summary();
   // ---------- Bedienung ----------
@@ -228,6 +233,7 @@ export async function initHero() {
 
   }));
 
+  document.addEventListener('anadolu:closed',()=>setDone(false));
   let doneT;
   function setDone(on, announce) {
     clearTimeout(doneT);

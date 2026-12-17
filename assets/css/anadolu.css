@@ -825,3 +825,37 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
  .hero[data-hero] .hero__kicker {letter-spacing:.025em;line-height:1.45}
 }
 @media(min-width:1100px){.hero[data-hero] .mobile-status{display:none}}
+
+/* Ofen und Zutaten */
+.hero[data-hero] .hero__kicker:after {content:none}
+.hero[data-hero] .oven {
+  position:relative; isolation:isolate; width:103%; aspect-ratio:1.42;
+  background:center/100% 100% no-repeat url('../hero/ofen/ofen.webp');
+  mask-image:radial-gradient(ellipse 66% 64% at 50% 52%,black 46%,transparent 84%);
+}
+.oven::before {content:"";position:absolute;inset:72% 9% 9%;background:radial-gradient(ellipse,#100501 10%,#130500cf 49%,transparent 71%);filter:blur(4px)}
+.food-layer {position:absolute;transition:bottom .47s cubic-bezier(.15,.83,.3,1),height .36s,width .36s,left .36s;filter:drop-shadow(0 3px 3px #24090088)}
+.food-layer img {display:block;width:100%;height:100%;pointer-events:none}
+.food-layer[data-food=lip] {clip-path:polygon(0 64%,3% 77%,10% 66%,23% 60%,35% 58%,43% 59%,57% 63%,70% 72%,82% 79%,93% 87%,97% 85%,100% 68%,100% 100%,0 100%);filter:none}
+.food-layer[data-food=lid] {filter:drop-shadow(0 5px 5px #3610008c)}
+@media(max-width:900px){
+ .hero[data-hero] .oven {width:min(107vw,50svh,39rem)}
+ .hero[data-hero] .hero__stage {height:clamp(14.5rem,36svh,28rem)}
+ .hero[data-hero] .hero__stage:after {bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.food-layer{transition:none}}
+/* Während der Pause bleibt die Karte lesbar und die Fotovorschau spielbar. */
+[data-order-open]:disabled,[data-add]:disabled {display:none!important}
+[data-complete]:disabled {cursor:default;background:#322923;color:#ffcd9d;box-shadow:none;border:1px solid #8e603c}
+[data-complete]:disabled svg {display:none}
+.cart-closed .top__status {color:#ffd2a1}
+.cart-closed .top__status .dot {background:#ffa857}
+@media (max-width:1099px) {
+  .cart-closed .top__status {display:flex;margin:auto;justify-content:center;text-align:center;line-height:1.35;max-width:15rem;letter-spacing:0;font:600 .85rem/1.35 var(--f-body,sans-serif);text-transform:none}
+  .cart-closed .top__burger {margin-left:auto}
+  .cart-closed .top__logo {margin-right:auto}
+  .cart-closed .top__burger-label {display:none}
+  .cart-closed .top__burger {padding:.32rem;flex-shrink:0}
+  .cart-closed .top__status .dot {flex-shrink:0}
+}
+@media(max-width:380px){.cart-closed .top__status{font-size:.76rem}.cart-closed .top__mark{width:5.2rem}}

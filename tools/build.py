@@ -127,9 +127,9 @@ def header(root, page):
 <div class="veil" data-veil aria-hidden="true"></div>
 <header class="top" data-top>
   <a class="top__logo" href="{root}" aria-label="Anadolu Kebap – zur Startseite">{logo(root, "top__mark", eager=page == "start")}</a>
-  <p class="top__status"><span class="dot" aria-hidden="true"></span><span data-status>{E(hours_summary())}</span></p>
+  <p class="top__status" role="status"><span class="dot" aria-hidden="true"></span><span data-status>{E(hours_summary())}</span></p>
   <nav class="top__nav" aria-label="Hauptnavigation">{links}</nav>
-  <button class="top__order" type="button" data-order-open aria-label="Bestellung ansehen">{icon("bag")}<span class="top__count" data-order-count hidden>0</span></button>
+  <button class="top__order" type="button" disabled data-order-open aria-label="Bestellung ansehen">{icon("bag")}<span class="top__count" data-order-count hidden>0</span></button>
   <button class="top__burger" type="button" aria-expanded="false" aria-controls="navi" data-navi-toggle>
     <span class="top__burger-label">Menü</span><span class="top__burger-icon" aria-hidden="true"><i></i><i></i></span>
   </button>
@@ -141,7 +141,7 @@ def header(root, page):
       <a href="{root}impressum/">Impressum</a> <a href="{root}datenschutz/">Datenschutz</a>
       <a href="tel:{SITE["phoneIntl"]}">{icon("phone")} {SITE["phone"]}</a>
       <span>{icon("pin")} {SITE["street"]}, {SITE["zip"]} {SITE["city"]}</span>
-      <button type="button" class="link" data-order-open>{icon("bag")} Warenkorb</button>
+      <button type="button" class="link" disabled data-order-open>{icon("bag")} Warenkorb</button>
     </div>
   </nav>
 </div>'''
@@ -165,7 +165,7 @@ def footer(root, page):
     <section class="foot__col" aria-labelledby="f-kontakt">
       <h2 class="foot__h" id="f-kontakt">Bestellen</h2>
       <p><a class="foot__big" href="tel:{SITE["phoneIntl"]}">{SITE["phone"]}</a></p>
-      <p><button type="button" class="foot__link" data-order-open>{icon("bag")} Warenkorb</button></p>
+      <p><button type="button" class="foot__link" disabled data-order-open>{icon("bag")} Warenkorb</button></p>
     </section>
     <nav class="foot__col" aria-label="Fußzeile">
       <h2 class="foot__h">Seiten</h2>
@@ -260,7 +260,7 @@ def order_dialog(root, page):
   </div>
 </dialog>
 <p class="visually-hidden" aria-live="polite" data-order-live></p>
-<button class="cartpill" type="button" data-order-open hidden>
+<button class="cartpill" type="button" disabled data-order-open hidden>
   {icon("bag")}<span><b data-order-count>0</b> im Korb</span><b data-order-sum>0,00&nbsp;€</b><span class="cartpill__go">Bestellen {icon("arrow")}</span>
 </button>'''
 
@@ -274,7 +274,7 @@ def codes_html(code):
 
 
 def plus(no, label, extra=''):
-    return (f'<button class="dish__add{extra}" type="button" data-add="{no}" aria-label="{E(label)} in die Bestellung">'
+    return (f'<button class="dish__add{extra}" type="button" disabled data-add="{no}" aria-label="{E(label)} in die Bestellung">'
             f'{icon("plus")}<span class="dish__count" aria-hidden="true"></span></button>')
 
 

@@ -106,6 +106,7 @@ export function initOrder() {
   /* ---------- Hinzufügen ---------- */
   async function add(no, fromEl, { note = '', key = '' } = {}) {
     await ready;
+    if(!lock()) return false;
     const d = dish(no);
     if (!d) return false;
     const k = key || d.no;
@@ -167,14 +168,45 @@ export function initOrder() {
   const place = $('[data-place]');
   const method = () => delivery() ? 'Lieferanfrage' : 'Abholwunsch';
   const slotsForOrder = () => delivery() ? [] : pickup();
+  let available = null;
+  const cartButtons = [...document.querySelectorAll('[data-order-open],[data-add],[data-complete]')];
   function lock() {
     const st = statusText();
-    closedEl.hidden = st.open;
-    closedEl.querySelector('p').textContent = st.text + '. Du kannst deinen Zettel schon vorbereiten.';
-    nextBtn.disabled = state.step === 1 && !state.items.length;
-    sendBtn.hidden = !st.open || state.step !== 3;
-    if(state.step === 3 && dlg.open) renderTicket();
+    if(available !== st.open){
+      available = st.open;
+      root.classList.toggle('cart-closed',!available);
+      for(const b of cartButtons) {
+        b.disabled = !available;
+        if(!available) b.title = st.text;
+        else b.removeAttribute('title');
+      }
+      const cta = document.querySelector('[data-complete] span');
+      if(cta) cta.textContent = available ? 'In den Korb' : 'Geschlossen';
+      const hint=document.querySelector('[data-menu-intro]');
+      if(hint) hint.textContent = available ? 'Mit dem Plus legst du Gerichte in deinen Warenkorb. Die Nummern entsprechen der Karte im Laden.' : 'Schau dich gern um. Der Warenkorb ist während der Öffnungszeiten verfügbar.';
+      if(!available) {
+        if(dlg.open) { dlg.classList.remove('is-open'); dlg.close(); root.classList.remove('is-locked','order-open'); }
+        document.dispatchEvent(new Event('anadolu:closed'));
+      }
+      sync();
+    }
+    closedEl.hidden = available;
+    closedEl.querySelector('p').textContent = st.text;
+    nextBtn.disabled = !available || (state.step === 1 && !state.items.length);
+    sendBtn.hidden = !available || state.step !== 3;
+    return available;
   }
+  // Den Tageswechsel, die nächste volle Minute und die Rückkehr aus dem
+  // Hintergrund berücksichtigen. Vor jeder Aktion erneut prüfen.
+  function tick() {
+    lock();
+    setTimeout(tick, 60020 - Date.now()%60000);
+  }
+  window.addEventListener('pageshow', lock);
+  document.addEventListener('visibilitychange', lock);
+  dlg.addEventListener('click',e=>{
+    if(!statusText().open) {e.preventDefault(); e.stopImmediatePropagation();lock();}
+  },true);
   function serviceChanged() {
     $('[data-service-info]').textContent = delivery()
       ? 'Lieferung auf Anfrage. Gebiet, Zeit, Mindestbestellwert und mögliche Lieferkosten bitte telefonisch klären.'
@@ -191,8 +223,8 @@ export function initOrder() {
     const sum = money.format(totalSum());
     for (const el of counts) { el.textContent = n; if (el.classList.contains('top__count')) el.hidden = n === 0; }
     for (const el of sums) el.textContent = sum + (openPrices() ? ' +' : '');
-    if (pill) pill.hidden = n === 0 || dlg.open;
-    root.classList.toggle('has-order', n > 0);
+    if (pill) pill.hidden = !available || n === 0 || dlg.open;
+    root.classList.toggle('has-order', !!available && n > 0);
     const per = perDish();
     document.querySelectorAll('[data-add]').forEach((btn) => {
       if (!btn.querySelector('.dish__count')) return;
@@ -389,6 +421,7 @@ export function initOrder() {
   }
 
   function goto(step) {
+    if (!lock()) return;
     if (step > 1 && (state.items.length === 0)) step = 1;
     if (step === 3) {
       state.name = nameEl.value;
@@ -477,7 +510,7 @@ export function initOrder() {
   async function open() {
     opener = document.activeElement;
     await ready;
-    lock();
+    if(!lock()) return;
     serviceChanged();
     renderLines();
     goto(1);
@@ -504,7 +537,6 @@ export function initOrder() {
 
   sync();
   ready.then(lock);
-  lock();
-  setInterval(lock, 30000);
+  tick();
   return { open, close, add };
 }
