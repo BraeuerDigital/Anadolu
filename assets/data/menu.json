@@ -1152,7 +1152,7 @@
    "id": "menue",
    "name": "Teller-Menü",
    "title": "Teller-Menü mit Getränk",
-   "note": "Inklusive Getränk.",
+   "note": "Ein Getränk nach Wahl inklusive. Ayran ist pfandfrei, bei allen anderen Getränken kommen 0,25 € Pfand dazu.",
    "items": [
     {
      "no": "126",
@@ -1366,7 +1366,7 @@
    "id": "getraenke",
    "name": "Getränke",
    "title": "Getränke",
-   "note": "Zuzüglich 0,25 € Pfand.",
+   "note": "Ayran ist pfandfrei. Bei allen anderen Getränken kommen je 0,25 € Pfand dazu.",
    "items": [
     {
      "no": "g1",
@@ -1429,7 +1429,7 @@
      "price": 2.0,
      "codes": null,
      "veg": true,
-     "pfand": 0.25
+     "pfand": 0
     },
     {
      "no": "g8",

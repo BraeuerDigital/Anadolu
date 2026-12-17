@@ -12,6 +12,7 @@
   "phoneIntl": "+4975839413366",
   "whatsapp": "",
   "url": "https://braeuerdigital.github.io/Anadolu/",
+  "closedDates": ["2026-12-24", "2026-12-25"],
   "hours": [
     { "day": 1, "open": "11:00", "close": "22:00" },
     { "day": 2, "open": "11:00", "close": "22:00" },

@@ -1,7 +1,8 @@
 // Lokaler Merkzettel. Keine automatische Übermittlung.
+import { includedDrinks, lineDeposit, drinkSummary } from './drinks.js';
 import { offersFor, changeBurger } from './pairings.js?v=beilage1';
-import { pickup } from './pickup.js';
-import { statusText } from './hours.js';
+import { pickup } from './pickup.js?v=pfand1';
+import { statusText } from './hours.js?v=pfand1';
 import { reduced, money, escapeHtml } from './core.js';
 
 const KEY = 'anadolu-bestellung';
@@ -29,13 +30,14 @@ const TRASH = '<svg class="i-trash" viewBox="0 0 24 24" aria-hidden="true"><g cl
 // Bezeichnung mit Nummer wie auf der Karte, Getränke mit Größe
 const labelOf = (it, size) => {
   if (['13','14','15','16','17','18'].includes(it.no)) return `Nr. ${it.no} ${it.name} · ${it.desc}`;
+  if (Number(it.no) >= 126 && Number(it.no) <= 131) return `Nr. ${it.no} Menü · ${it.name}`;
   if (/^g/.test(String(it.no))) return `${it.name} ${it.desc}`.trim();
   const sz = size ? ` (${size})` : '';
   return `Nr. ${it.no} ${it.name}${sz}`;
 };
 
 async function loadCatalog() {
-  const url = new URL('../data/menu.json?v=beilage1', import.meta.url);
+  const url = new URL('../data/menu.json?v=pfand1', import.meta.url);
   const res = await fetch(url);
   const data = await res.json();
   const map = new Map();
@@ -99,9 +101,9 @@ export function initOrder() {
   const perDish = () => { const m = new Map(); for (const it of state.items) m.set(it.no, (m.get(it.no) || 0) + it.qty); return m; };
   const priceOf = (it) => dish(it.no)?.price;
   const totalQty = () => state.items.reduce((n, it) => n + it.qty, 0);
-  const pfandOf = (it) => dish(it.no)?.pfand || 0;
-  const pfandSum = () => state.items.reduce((n, it) => n + it.qty * pfandOf(it), 0);
-  const totalSum = () => state.items.reduce((n, it) => n + it.qty * ((priceOf(it) || 0) + pfandOf(it)), 0);
+  const pfandSum = () => state.items.reduce((n,it) => n + lineDeposit(it,catalog),0);
+  const totalSum = () => state.items.reduce((n,it) => n + it.qty * (priceOf(it) || 0),pfandSum());
+  const missingDrink = () => state.items.some(it => includedDrinks(it,catalog).includes(null));
   const openPrices = () => state.items.filter((it) => priceOf(it) == null).reduce((n, it) => n + it.qty, 0);
   const persist = () => storage.write({ items: state.items, name: state.name, note: state.note });
   const lineSum = (it) => (priceOf(it) == null ? 'Preis folgt' : money.format(it.qty * priceOf(it)));
@@ -229,7 +231,7 @@ export function initOrder() {
     const n = totalQty();
     const sum = money.format(totalSum());
     for (const el of counts) { el.textContent = n; if (el.classList.contains('top__count')) el.hidden = n === 0; }
-    for (const el of sums) el.textContent = sum + (openPrices() ? ' +' : '');
+    for (const el of sums) el.textContent = sum + (openPrices() || missingDrink() ? ' +' : '');
     if (pill) pill.hidden = !available || n === 0 || dlg.open;
     root.classList.toggle('has-order', !!available && n > 0);
     const per = perDish();
@@ -242,6 +244,7 @@ export function initOrder() {
     });
     const notes = [];
     if (delivery()) notes.push('Zuzüglich möglicher Lieferkosten nach Rücksprache.');
+    if (missingDrink()) notes.push('Bitte pro Menü ein Getränk wählen. Je nach Auswahl kommen 0,25 € Pfand hinzu.');
     if (pfandSum()) notes.push(`Inklusive ${money.format(pfandSum())} Pfand.`);
     if (openPrices()) notes.push(`Dazu ${openPrices() === 1 ? 'ein Gericht' : `${openPrices()} Gerichte`} mit „Preis folgt“. Den Preis bestätigen wir dir.`);
     openNote.hidden = !notes.length;
@@ -263,7 +266,7 @@ export function initOrder() {
         li.dataset.key = keyOf(it);
         li.innerHTML = `
           <div class="line__main">
-            <p class="line__name">${escapeHtml(d.label)} <small>${escapeHtml(d.cat)}${d.pfand ? ` · zzgl. ${money.format(d.pfand)} Pfand je Stück` : ''}</small></p>
+            <p class="line__name">${escapeHtml(d.label)} <small>${escapeHtml(d.cat)}${d.pfand ? ` · zzgl. ${money.format(d.pfand)} Pfand je Stück` : d.category === 'getraenke' ? ' · pfandfrei' : ''}</small></p>
             <button class="line__wish" type="button">Wunsch hinzufügen</button>
             <label class="line__note" hidden><span class="visually-hidden">Wunsch zu ${escapeHtml(d.label)}</span><textarea rows="1" maxlength="160" placeholder="z. B. ohne Zwiebeln"></textarea></label>
           </div>
@@ -302,8 +305,52 @@ export function initOrder() {
   }
 
   /* Die Karte, der Konfigurator und jede Korbzeile verwenden dieselben Angebote. */
+  function showDrinks(host, item) {
+    const slots = item && available ? includedDrinks(item, catalog) : [];
+    let list = host.querySelector('.menu-drinks');
+    if (!slots.length) { list?.remove(); return; }
+    if (!list) {
+      list = document.createElement('div');
+      list.className = 'menu-drinks';
+      host.append(list);
+    }
+    list.dataset.source = keyOf(item);
+    const drinks = [...catalog.values()].filter(d => d.category === 'getraenke');
+    while (list.children.length > slots.length) list.lastElementChild.remove();
+    slots.forEach((drink, i) => {
+      let row = list.children[i];
+      if (!row) {
+        row = document.createElement('label');
+        row.innerHTML = '<span></span><select data-drink="' + i + '" required>' +
+          '<option value="">Getränk wählen</option>' +
+          drinks.map(d => '<option value="' + escapeHtml(d.no) + '">' + escapeHtml(d.label) +
+            (d.pfand ? ' · +' + money.format(d.pfand) + ' Pfand' : ' · pfandfrei') + '</option>').join('') +
+          '</select>';
+        list.append(row);
+      }
+      row.querySelector('span').textContent = (slots.length > 1 ? 'Menü ' + (i+1) + ' · ' : '') + 'Getränk inklusive';
+      const select = row.querySelector('select');
+      select.value = drink?.no || '';
+      select.setAttribute('aria-label', 'Getränk zu ' + dish(item.no).label + ', Menü ' + (i+1));
+    });
+  }
+
+  document.addEventListener('change', e => {
+    const select = e.target.closest('[data-drink]');
+    if (!select || !lock()) return;
+    const source = select.closest('.menu-drinks').dataset.source;
+    const item = state.items.find(it => keyOf(it) === source);
+    if (!item || dish(item.no).category !== 'menue') return;
+    item.drinks ??= [];
+    item.drinks[Number(select.dataset.drink)] = select.value;
+    persist();
+    sync();
+  });
+
+
   function showExtras(host, item, expanded = false) {
     if (!host) return;
+    showDrinks(host, item);
     let box = host.querySelector('.pairing');
     const d = item && dish(item.no);
     if (!available || !d || !upsell) { box?.remove(); return; }
@@ -336,7 +383,7 @@ export function initOrder() {
       const detail = swap ? 'Wechsel zu Nr. ' + extra.no :
         extra.category === 'getraenke' ? extra.desc : extra.no === '148' ? '2 Stück' : '';
       const cost = '+' + money.format(price);
-      const deposit = extra.pfand ? ' + ' + money.format(extra.pfand) + ' Pfand' : '';
+      const deposit = extra.pfand ? ' + ' + money.format(extra.pfand) + ' Pfand' : extra.category === 'getraenke' ? 'pfandfrei' : '';
       const label = [swap ? 'Einen Burger wechseln' : 'Hinzufügen', name, detail, cost + deposit,
         count ? count + ' im Korb' : ''].filter(Boolean).join(' · ');
       html += `<button class="pairing__choice${count ? ' is-selected' : ''}" type="button"
@@ -363,7 +410,10 @@ export function initOrder() {
   }
 
   function revealExtras(host, key) {
-    if (inlineHost !== host) inlineHost?.querySelector('.pairing')?.remove();
+    if (inlineHost && inlineHost !== host) {
+      inlineHost.querySelector('.pairing')?.remove();
+      inlineHost.querySelector('.menu-drinks')?.remove();
+    }
     inlineHost = host;
     inlineKey = key;
     refreshInline();
@@ -406,6 +456,7 @@ export function initOrder() {
     const q = e.target.closest('[data-q]');
     if (q) {
       it.qty += Number(q.dataset.q);
+      if (it.drinks && it.drinks.length > it.qty) it.drinks.length = it.qty;
       if (it.qty <= 0) {
         state.items.splice(state.items.indexOf(it), 1);
         live.textContent = `${dish(it.no).label} entfernt.`;
@@ -425,6 +476,7 @@ export function initOrder() {
     }
   });
   linesEl.addEventListener('input', (e) => {
+    if (!e.target.matches('textarea')) return;
     const li = e.target.closest('.line');
     const it = li && state.items.find((x) => keyOf(x) === li.dataset.key);
     if (!it) return;
@@ -448,7 +500,8 @@ export function initOrder() {
     const slot = slotsForOrder().find((s) => s.value === timeEl.value);
     const rows = state.items.map((it) => {
       const d = dish(it.no);
-      const line = `${it.qty} × ${d.label} – ${lineSum(it)}`;
+      const drinks = drinkSummary(it,catalog);
+      const line = `${it.qty} × ${d.label} – ${lineSum(it)}` + (drinks ? '\n    Inklusive: ' + drinks : '');
       return it.note.trim() ? `${line}\n    Wunsch: ${it.note.trim()}` : line;
     });
     const op = openPrices();
@@ -477,7 +530,7 @@ export function initOrder() {
         <span>Wilhelm-Schussen-Straße 20 · Bad Schussenried</span><span>Merkzettel ${state.number}</span>
       </div>
       <ul class="ticket__rows">${state.items.map((it) => `
-        <li><span>${it.qty} ×</span><span>${escapeHtml(dish(it.no).label)}${it.note.trim() ? `<small>Wunsch: ${escapeHtml(it.note.trim())}</small>` : ''}</span><b>${lineSum(it)}</b></li>`).join('')}
+        <li><span>${it.qty} ×</span><span>${escapeHtml(dish(it.no).label)}${drinkSummary(it,catalog) ? `<small>Inklusive: ${escapeHtml(drinkSummary(it,catalog))}</small>` : ''}${it.note.trim() ? `<small>Wunsch: ${escapeHtml(it.note.trim())}</small>` : ''}</span><b>${lineSum(it)}</b></li>`).join('')}
       </ul>
       ${pfandSum() ? `<p class="ticket__pfand"><span>Pfand</span><b>${money.format(pfandSum())}</b></p>` : ''}
       <p class="ticket__sum"><span>${delivery() ? "Warenwert" : "Summe"}${pfandSum() ? ' inkl. Pfand' : ''}</span><b>${money.format(totalSum())}</b></p>
@@ -493,6 +546,13 @@ export function initOrder() {
   function goto(step) {
     if (!lock()) return;
     if (step > 1 && (state.items.length === 0)) step = 1;
+    if (step > 1 && missingDrink()) {
+      if (state.step !== 1) goto(1);
+      const select = [...linesEl.querySelectorAll('[data-drink]')].find(el => !el.value);
+      select?.focus();
+      select?.reportValidity();
+      return;
+    }
     if (step === 3) {
       state.name = nameEl.value;
       state.note = noteEl.value;

@@ -5,6 +5,8 @@
 - Adresse: Wilhelm-Schussen-Straße 20, 88427 Bad Schussenried
 - Telefon: 07583 941 33 66
 - Öffnungszeiten: Täglich 11–22 Uhr
+- Geschlossen: 2026-12-24
+- Geschlossen: 2026-12-25
 - Speisekarte: https://braeuerdigital.github.io/Anadolu/speisekarte/
 
 ## Speisekarte (Auszug)
@@ -195,11 +197,11 @@
 - Nr. 148 Baklava 2 Stück: 5,00 €
 
 ### Getränke
-- Coca-Cola 0,33 l: 2,50 €
-- Fanta 0,33 l: 2,50 €
-- Mezzo-Mix 0,33 l: 2,50 €
-- Sprite 0,33 l: 2,50 €
-- Apfelsaftschorle 0,5 l: 3,00 €
-- Mineralwasser 0,5 l: 2,00 €
-- Ayran 0,25 l: 2,00 €
-- Red Bull 0,25 l: 3,00 €
+- Coca-Cola 0,33 l: 2,50 € zzgl. 0,25 € Pfand
+- Fanta 0,33 l: 2,50 € zzgl. 0,25 € Pfand
+- Mezzo-Mix 0,33 l: 2,50 € zzgl. 0,25 € Pfand
+- Sprite 0,33 l: 2,50 € zzgl. 0,25 € Pfand
+- Apfelsaftschorle 0,5 l: 3,00 € zzgl. 0,25 € Pfand
+- Mineralwasser 0,5 l: 2,00 € zzgl. 0,25 € Pfand
+- Ayran 0,25 l: 2,00 € pfandfrei
+- Red Bull 0,25 l: 3,00 € zzgl. 0,25 € Pfand

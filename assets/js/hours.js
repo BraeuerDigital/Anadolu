@@ -18,11 +18,13 @@ const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Fr
 /** Wochentag und Minute in Bad Schussenried, egal wo das Gerät steht */
 export function berlinNow() {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: 'Europe/Berlin', weekday: 'short', year:'numeric', month:'2-digit', day:'2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
   }).formatToParts(new Date());
   const get = (t) => parts.find((p) => p.type === t)?.value;
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return { day, min: (Number(get('hour')) % 24) * 60 + Number(get('minute')) };
+  // UTC dient nur zum Addieren von Kalendertagen, auch beim Wechsel der Sommerzeit.
+  const date = Date.UTC(+get('year'), +get('month') - 1, +get('day'));
+  return { day, date, min: (Number(get('hour')) % 24) * 60 + Number(get('minute')) };
 }
 
 /** { Wochentag: { open, close, openText, closeText } }, close ggf. > 1440 */
@@ -42,21 +44,29 @@ export function schedule() {
  * Öffnungsfenster rund um heute, in Minuten ab heute 0 Uhr.
  * Gestern wird mitgenommen, weil dessen Fenster bis in die Nacht reichen kann.
  */
-export function windows() {
+const isoDay = (date, offset = 0) => new Date(date + offset * 86400000).toISOString().slice(0,10);
+
+export function windows(now = berlinNow()) {
   const days = schedule();
-  const { day } = berlinNow();
+  const { day, date } = now;
+  const closed = new Set((document.querySelector('[data-hours]')?.dataset.closedDates || '').split(' '));
   const out = [];
   for (let d = -1; d <= 7; d++) {
+    if (closed.has(isoDay(date, d))) continue;
     const wd = (((day + d) % 7) + 7) % 7;
     const s = days[wd];
-    if (s) out.push({ start: d * 1440 + s.open, end: d * 1440 + s.close, offset: d, weekday: wd, ...s });
+    if (!s) continue;
+    const close = closed.has(isoDay(date, d+1)) ? Math.min(s.close,1440) : s.close;
+    out.push({ ...s, start:d*1440+s.open, end:d*1440+close, offset:d, weekday:wd,
+      close, closeText:close===1440 ? 'Mitternacht' : s.closeText });
   }
   return out;
 }
 
 export function statusText() {
-  const { min } = berlinNow();
-  const ws = windows();
+  const now = berlinNow();
+  const { min } = now;
+  const ws = windows(now);
   const cur = ws.find((w) => min >= w.start && min < w.end);
   if (cur) {
     const left = cur.end - min;
@@ -84,7 +94,10 @@ export function initHours() {
   const targets = document.querySelectorAll('[data-status]');
   function refresh() {
     const { open, text } = statusText();
-    const { day } = berlinNow();
+    const { day, date } = berlinNow();
+    for (const note of document.querySelectorAll('[data-closure-end]')) {
+      note.hidden = isoDay(date) > note.dataset.closureEnd;
+    }
     for (const el of targets) {
       el.textContent = text;
       el.classList.toggle('is-open', open);

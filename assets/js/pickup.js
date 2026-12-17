@@ -3,7 +3,7 @@
 // letzte Abholung LAST Minuten vor Ladenschluss (auch nach Mitternacht). Ist geschlossen, gibt es keine Zeiten
 // und die Bestellung ist gesperrt (siehe order.js).
 
-import { berlinNow, windows, slotLabel } from './hours.js';
+import { berlinNow, windows, slotLabel } from './hours.js?v=pfand1';
 
 const LEAD = 20;
 const STEP = 15;

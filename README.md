@@ -30,3 +30,9 @@ Nach Änderungen an assets/data/site.json oder assets/data/menu.json mit Python 
 In assets/data/menu.json legt upsell.categories die Empfehlungen je Kategorie fest. upsell.byNumber ersetzt diese Liste für ein einzelnes Gericht. Beide Pizzagrößen teilen sich dieselbe Liste. Burger wechseln über burgerWithFries zur passenden Kartennummer, der Aufpreis ist die Preisdifferenz. Dips sind eigenständige Portionen in upsell.dips. Ketchup und Mayonnaise zu je 0,50 € sowie Kennzeichnungen vor der endgültigen Freigabe mit dem Betrieb prüfen.
 
 Die Bilder in assets/img/beilagen.webp sind KI-Serviervorschläge. Die Reihenfolge steht in assets/js/pairings.js. Test mit Node ab Version 22.7 über `node tools/pairings.test.mjs`.
+
+## Menügetränke und Schließtage
+
+Die Menüs 126 bis 131 enthalten je Portion ein frei wählbares Getränk aus der Getränkekategorie. Der Getränkepreis fällt hierbei weg. Das Pfand stammt aus dem Feld pfand in assets/data/menu.json. Ayran ist pfandfrei.
+
+Einmalige Schließtage stehen in assets/data/site.json unter closedDates (JJJJ-MM-TT, Ortszeit Berlin). Nach Änderungen die Seiten mit tools/build.py neu bauen. Mit `node tools/drinks-hours.test.mjs` die Getränke und die Weihnachtspause 2026 prüfen.

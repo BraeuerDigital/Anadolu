@@ -88,6 +88,14 @@ def logo(root, cls='logo', eager=False):
             f'sizes="(min-width: 900px) 220px, 160px" width="480" height="157" alt="Anadolu Kebap" decoding="async" {load}>')
 
 
+def holiday_notice(root, page=None):
+    dates = SITE.get('closedDates', [])
+    if not dates:
+        return ''
+    labels = [datetime.date.fromisoformat(d).strftime('%d.%m.%Y') for d in dates]
+    return f'<p class="holiday" data-closure-end="{max(dates)}">Am {" und ".join(labels)} geschlossen.</p>'
+
+
 def hours_list(root):
     by = {h['day']: h for h in SITE['hours']}
     rows = []
@@ -98,7 +106,8 @@ def hours_list(root):
                         f'<span><time>{hhmm(h["open"])}</time>–<time>{hhmm(h["close"])}</time></span></li>')
         else:
             rows.append(f'<li data-day="{d}"><span>{DAYS[d]}</span><span>Ruhetag</span></li>')
-    return '<ul class="hours" data-hours>' + ''.join(rows) + '</ul>'
+    dates = ' '.join(SITE.get('closedDates', []))
+    return f'<ul class="hours" data-hours data-closed-dates="{dates}">' + ''.join(rows) + '</ul>' + holiday_notice(root)
 
 
 def hours_summary():
@@ -303,7 +312,7 @@ def menu_sections(root, page):
                          f'<div class="size"><span class="size__l">40 cm</span><b>{euro(it["family"])}</b>{plus(no + "-40", label + " (Familienpizza 40 cm)")}</div>'
                          '</div>')
             else:
-                pf = f'<small class="dish__pfand">zzgl. {euro(it["pfand"])} Pfand</small>' if it.get('pfand') else ''
+                pf = f'<small class="dish__pfand">zzgl. {euro(it["pfand"])} Pfand</small>' if it.get('pfand') else ('<small class="dish__pfand">pfandfrei</small>' if 'pfand' in it else '')
                 price = f'<p class="dish__price">{euro(it["price"])}{pf}</p>{plus(no, label)}'
             lis.append(f'<li class="dish{" dish--sizes" if it.get("family") is not None else ""}" id="nr-{E(no)}" {attrs} data-search="{E(search)}">'
                        f'{num}<div class="dish__text"><h3 class="dish__name">{E(name)}{tag}</h3>{desc}{codes}</div>{price}</li>')
@@ -353,7 +362,7 @@ def hours_table(root, page):
         f'<tr data-day="{d}"><th scope="row">{DAYS[d]}</th><td>' +
         (f'{hhmm(by[d]["open"])} – {hhmm(by[d]["close"])} Uhr' if d in by else 'Ruhetag') +
         '</td></tr>' for d in [1, 2, 3, 4, 5, 6, 0])
-    return f'<table class="hours-table"><caption class="visually-hidden">Öffnungszeiten</caption><tbody>{rows}</tbody></table>'
+    return f'<table class="hours-table"><caption class="visually-hidden">Öffnungszeiten</caption><tbody>{rows}</tbody></table>' + holiday_notice(root)
 
 
 def phone(root, page):
@@ -388,6 +397,9 @@ def restaurant_ld():
         'acceptsReservations': False,
         'address': {'@type': 'PostalAddress', 'streetAddress': SITE['street'], 'postalCode': SITE['zip'],
                     'addressLocality': SITE['city'], 'addressRegion': SITE['region'], 'addressCountry': SITE['country']},
+        'specialOpeningHoursSpecification': [
+            {'@type':'OpeningHoursSpecification', 'validFrom':d, 'validThrough':d,
+             'opens':'00:00', 'closes':'00:00'} for d in SITE.get('closedDates', [])],
         'openingHoursSpecification': [
             {'@type': 'OpeningHoursSpecification', 'dayOfWeek': DAYS_EN[h['day']], 'opens': h['open'], 'closes': h['close']}
             for h in SITE['hours']],
@@ -419,7 +431,7 @@ def ld(root, page):
 BLOCKS = {
     'sprite': sprite, 'header': header, 'footer': footer, 'order': order_dialog,
     'menu': menu_sections, 'chips': menu_chips, 'legend': legend, 'count': count,
-    'hours-text': hours_text, 'hours-table': hours_table, 'phone': phone, 'address': address, 'maps': maps, 'ld': ld,
+    'holiday': holiday_notice, 'hours-text': hours_text, 'hours-table': hours_table, 'phone': phone, 'address': address, 'maps': maps, 'ld': ld,
 }
 
 
@@ -448,13 +460,14 @@ def sitemap():
 def llms():
     lines = [f'# {SITE["fullName"]}', '', f'> Türkische Spezialitäten, Döner, Pizza und Pide in {SITE["city"]}.', '',
              f'- Adresse: {SITE["street"]}, {SITE["zip"]} {SITE["city"]}', f'- Telefon: {SITE["phone"]}',
-             f'- Öffnungszeiten: {hours_summary()}', f'- Speisekarte: {SITE["url"]}speisekarte/', '', '## Speisekarte (Auszug)', '']
+             f'- Öffnungszeiten: {hours_summary()}', *[f'- Geschlossen: {d}' for d in SITE.get('closedDates', [])], f'- Speisekarte: {SITE["url"]}speisekarte/', '', '## Speisekarte (Auszug)', '']
     for c in MENU['categories']:
         lines.append(f'### {c["title"]}')
         for it in c['items']:
             pre = '' if it['no'].startswith('g') else f'Nr. {it["no"]} '
             fam = f' / 40 cm {euro(it["family"])}' if it.get('family') is not None else ''
-            lines.append(f'- {pre}{it["name"]} {it.get("desc", "")}: {euro(it["price"])}{fam}'.replace('  ', ' '))
+            deposit = (f' zzgl. {euro(it["pfand"])} Pfand' if it.get('pfand') else ' pfandfrei') if 'pfand' in it else ''
+            lines.append(f'- {pre}{it["name"]} {it.get("desc", "")}: {euro(it["price"])}{fam}{deposit}'.replace('  ', ' '))
         lines.append('')
     open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines))
 

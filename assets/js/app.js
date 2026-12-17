@@ -1,8 +1,8 @@
 // Einstieg. Gemeinsame Bausteine für alle Seiten, Szenen je Seite werden erst bei Bedarf geladen.
 
 import { initTransitions, initHeader, initNavi, initReveal, initTilt, initMagnet, initCursor, initStory, initRail } from './ui.js';
-import { initHours } from './hours.js?v=ofen3';
-import { initOrder } from './order.js?v=beilage1';
+import { initHours } from './hours.js?v=pfand1';
+import { initOrder } from './order.js?v=pfand1';
 
 const page = document.documentElement.dataset.page;
 const safe = (name, fn) => { try { fn(); } catch (err) { console.error(`[anadolu] ${name}`, err); } };
