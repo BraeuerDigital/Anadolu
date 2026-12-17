@@ -890,3 +890,21 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
 .menu-drinks select {width:100%;min-width:0;max-width:100%;color:var(--bone);font:400 1rem/1.35 var(--f-text);background:var(--coal-2);border:1px solid var(--line-2);border-radius:.7rem;padding:.65rem .5rem;min-height:44px}
 .cart-closed .menu-drinks {display:none}
 @media(min-width:700px){.dish .menu-drinks{grid-column:2/-1}}
+
+/* Die Vorschau bleibt beim Scrollen und im Warenkorb erkennbar. */
+.is-testing .top.is-hidden { transform:none }
+.test-exit { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.1rem .7rem; margin-inline:.5rem; border-radius:.8rem; color:#ffd29b; background:#301d12; border:1px solid #c37c45; padding:.45rem .8rem; font-size:.84rem; line-height:1.22; text-decoration:none }
+.test-exit span { text-decoration:underline; text-underline-offset:2px; font-size:.78rem }
+.is-testing a[aria-disabled=true] {opacity:.55;cursor:default;pointer-events:none}
+.is-testing .order__title {color:#ffd29b}
+@media(max-width:1099px){
+ .is-testing .top__burger-label {display:none}
+ .is-testing .top__burger {padding:.32rem;flex-shrink:0}
+ .is-testing .top {padding-inline:.75rem;gap:.45rem}
+ .test-exit {margin-inline:auto;padding:.45rem .52rem}
+ .is-testing .top__order {flex-shrink:0;margin-left:0}
+}
+@media(max-width:375px){
+ .is-testing .top__mark {width:5rem}
+ .test-exit {font-size:.77rem}
+}

@@ -2,6 +2,8 @@
 // Quelle ist die Liste [data-hours] in der Fußzeile jeder Seite (erzeugt aus assets/data/site.json).
 // Ist die Schließzeit kleiner als die Öffnungszeit (z. B. 11:00–02:00), geht das Fenster über Mitternacht.
 
+import { testing } from './testmode.js';
+
 const toMin = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
@@ -17,6 +19,8 @@ const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Fr
 
 /** Wochentag und Minute in Bad Schussenried, egal wo das Gerät steht */
 export function berlinNow() {
+  // Festes Beispiel während der Öffnungszeit, unabhängig von Schließtagen und Gerätezeit.
+  if (testing) return {day:4, date:Date.UTC(2026,11,17), min:13*60};
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Berlin', weekday: 'short', year:'numeric', month:'2-digit', day:'2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
   }).formatToParts(new Date());
@@ -67,6 +71,7 @@ export function statusText() {
   const now = berlinNow();
   const { min } = now;
   const ws = windows(now);
+  if (testing) return {open:true, text:'Testmodus · simulierte Uhrzeit 13 Uhr', window:ws.find(w => min >= w.start && min < w.end) || {offset:0}};
   const cur = ws.find((w) => min >= w.start && min < w.end);
   if (cur) {
     const left = cur.end - min;
@@ -96,7 +101,7 @@ export function initHours() {
     const { open, text } = statusText();
     const { day, date } = berlinNow();
     for (const note of document.querySelectorAll('[data-closure-end]')) {
-      note.hidden = isoDay(date) > note.dataset.closureEnd;
+      note.hidden = testing || isoDay(date) > note.dataset.closureEnd;
     }
     for (const el of targets) {
       el.textContent = text;

@@ -1,11 +1,12 @@
 // Lokaler Merkzettel. Keine automatische Übermittlung.
+import { testing } from './testmode.js';
 import { includedDrinks, lineDeposit, drinkSummary } from './drinks.js';
 import { offersFor, changeBurger } from './pairings.js?v=beilage1';
-import { pickup } from './pickup.js?v=pfand1';
-import { statusText } from './hours.js?v=pfand1';
+import { pickup } from './pickup.js?v=test1';
+import { statusText } from './hours.js?v=test1';
 import { reduced, money, escapeHtml } from './core.js';
 
-const KEY = 'anadolu-bestellung';
+const KEY = testing ? 'anadolu-testbestellung' : 'anadolu-bestellung';
 const TTL = 6 * 60 * 60 * 1000;
 const STEPS = { 1: 'Weiter zu den Details', 2: 'Bestellzettel ansehen', 3: '' };
 
@@ -202,7 +203,7 @@ export function initOrder() {
     closedEl.hidden = available;
     closedEl.querySelector('p').textContent = st.text;
     nextBtn.disabled = !available || (state.step === 1 && !state.items.length);
-    sendBtn.hidden = !available || state.step !== 3;
+    sendBtn.hidden = testing || !available || state.step !== 3;
     return available;
   }
   // Den Tageswechsel, die nächste volle Minute und die Rückkehr aus dem
@@ -217,7 +218,7 @@ export function initOrder() {
     if(!statusText().open) {e.preventDefault(); e.stopImmediatePropagation();lock();}
   },true);
   function serviceChanged() {
-    $('[data-service-info]').textContent = delivery()
+    $('[data-service-info]').textContent = testing ? 'Testmodus · 13 Uhr simuliert. Bitte verwende nur Beispieldaten.' : delivery()
       ? 'Lieferung auf Anfrage. Gebiet, Zeit, Mindestbestellwert und mögliche Lieferkosten bitte telefonisch klären.'
       : 'Abholung in der Wilhelm-Schussen-Straße 20. Zeit bitte telefonisch bestätigen lassen.';
     $('[data-delivery]').hidden = !delivery();
@@ -492,7 +493,7 @@ export function initOrder() {
     timeEl.innerHTML = slots.map((s) => `<option value="${s.value}">${s.label}</option>`).join('');
     if (slots.some((s) => s.value === prev)) timeEl.value = prev;
     timeEl.disabled = slots.length === 0;
-    timeHint.textContent = planned.length ? 'Bitte lass dir die Zeit telefonisch bestätigen.' : 'Zurzeit gibt es keine festen Zeitfenster.';
+    timeHint.textContent = testing ? 'Beispielzeiten ab 13 Uhr. Es wird nichts reserviert.' : planned.length ? 'Bitte lass dir die Zeit telefonisch bestätigen.' : 'Zurzeit gibt es keine festen Zeitfenster.';
     timeHint.hidden = !timeHint.textContent;
   }
 
@@ -506,6 +507,7 @@ export function initOrder() {
     });
     const op = openPrices();
     return [
+      ...(testing ? ['TEST – keine Bestellung', ''] : []),
       `🥙 *Anadolu Kebap · ${method()}*`,
       `Merkzettel ${state.number}`,
       '',
@@ -523,7 +525,7 @@ export function initOrder() {
   function renderTicket() {
     const slot = slotsForOrder().find((s) => s.value === timeEl.value);
     const r = dlg.dataset.root || '';
-    $('[data-service-note]').textContent = delivery() ? 'Lieferanfrage · Warenwert ohne mögliche Lieferkosten. Verfügbarkeit offen.' : 'Abholwunsch · Zeit bitte telefonisch bestätigen lassen.';
+    $('[data-service-note]').textContent = testing ? 'Testmodus · Keine Bestellung und kein Anruf.' : delivery() ? 'Lieferanfrage · Warenwert ohne mögliche Lieferkosten. Verfügbarkeit offen.' : 'Abholwunsch · Zeit bitte telefonisch bestätigen lassen.';
     ticketEl.innerHTML = `
       <div class="ticket__head">
         <img class="ticket__logo" src="${r}assets/img/logo-480.webp" width="480" height="157" alt="Anadolu Kebap">
@@ -540,7 +542,7 @@ export function initOrder() {
         <div><dt>Name</dt><dd>${escapeHtml(state.name.trim())}</dd></div>
         ${state.note.trim() ? `<div><dt>Anmerkung</dt><dd>${escapeHtml(state.note.trim())}</dd></div>` : ''}
       </dl>`;
-    sendBtn.href = 'tel:' + phone.replace(/\D/g,'').replace(/^0/,'+49');
+    if (!testing) sendBtn.href = 'tel:' + phone.replace(/\D/g,'').replace(/^0/,'+49');
   }
 
   function goto(step) {
@@ -572,7 +574,7 @@ export function initOrder() {
       }
       nameErr.hidden = true;
       nameEl.removeAttribute('aria-invalid');
-      state.number = `A-${Math.floor(1000 + Math.random() * 9000)}`;
+      state.number = `${testing ? 'TEST' : 'A'}-${Math.floor(1000 + Math.random() * 9000)}`;
       renderTicket();
     }
     state.step = step;
@@ -589,7 +591,7 @@ export function initOrder() {
     nextBtn.disabled = (step === 1 && state.items.length === 0);
     backBtn.hidden = step !== 2;
     editBtn.hidden = step !== 3;
-    sendBtn.hidden = step !== 3 || !statusText().open;
+    sendBtn.hidden = testing || step !== 3 || !statusText().open;
     copyBtn.hidden = step !== 3;
     $('.order__body').scrollTop = 0;
     (step === 2 ? (delivery() ? place : timeEl) : step === 3 ? (sendBtn.hidden ? copyBtn : sendBtn) : null)?.focus({ preventScroll: true });
@@ -609,7 +611,7 @@ export function initOrder() {
   dlg.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); goto(3); });
   sendBtn.addEventListener('click', (e) => {
     lock();
-    if (!statusText().open) { e.preventDefault(); return; }
+    if (testing || !statusText().open) { e.preventDefault(); return; }
 
   });
   copyBtn.addEventListener('click', async () => {

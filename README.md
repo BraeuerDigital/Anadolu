@@ -36,3 +36,7 @@ Die Bilder in assets/img/beilagen.webp sind KI-Serviervorschläge. Die Reihenfol
 Die Menüs 126 bis 131 enthalten je Portion ein frei wählbares Getränk aus der Getränkekategorie. Der Getränkepreis fällt hierbei weg. Das Pfand stammt aus dem Feld pfand in assets/data/menu.json. Ayran ist pfandfrei.
 
 Einmalige Schließtage stehen in assets/data/site.json unter closedDates (JJJJ-MM-TT, Ortszeit Berlin). Nach Änderungen die Seiten mit tools/build.py neu bauen. Mit `node tools/drinks-hours.test.mjs` die Getränke und die Weihnachtspause 2026 prüfen.
+
+## Testmodus
+
+Mit dem URL-Parameter `?test=1` werden 13 Uhr und ein geöffneter Betrieb simuliert. Die Vorschau ist öffentlich, enthält keine Telefonaktion und nutzt einen eigenen Sitzungsspeicher. „Beenden“ leert den Testkorb und öffnet die aktuelle Seite im Normalbetrieb. Prüfung mit `node tools/testmode.test.mjs`.
