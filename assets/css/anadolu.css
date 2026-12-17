@@ -682,17 +682,42 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
 .order__closed b { display: block; color: var(--flame); }
 .order__closed a { color: var(--bone); font-weight: 700; }
 .order__closed-icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--flame); }
-.upsell { display: grid; gap: 1.1rem; margin-top: 1.4rem; padding: 1.1rem; border-radius: 1rem; background: linear-gradient(150deg, rgba(255, 107, 31, .14), rgba(201, 132, 81, .06)); border: 1px solid var(--line); }
-.upsell__title { font: 400 1.15rem var(--f-display); margin-bottom: .6rem; }
-.upsell__list { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1.1rem; padding: 0 1.1rem .1rem; }
-.upsell__list::-webkit-scrollbar { display: none; }
-.upsell__item { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; gap: .1rem .8rem; align-items: center; text-align: left; padding: .6rem .7rem .6rem .9rem; border-radius: .8rem; background: rgba(244, 236, 225, .07); border: 1px solid var(--line); white-space: nowrap; transition: background-color .25s, border-color .25s, transform .3s var(--ease); }
-.upsell__item:hover { background: rgba(244, 236, 225, .13); }
-.upsell__item.is-in { border-color: var(--ember); background: rgba(255, 107, 31, .14); }
-.upsell__name { font-weight: 700; font-size: .9rem; }
-.upsell__price { grid-row: 2; font: 400 .7rem var(--f-mono); color: var(--smoke); }
-.upsell__plus { grid-row: span 2; grid-column: 2; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 50%; background: var(--bone); color: var(--coal); font-weight: 700; }
-.upsell__item.is-in .upsell__plus { background: var(--fire); font-size: .78rem; }
+/* Optionale Beilagen direkt am gewählten Gericht. */
+.pairing { grid-column:1/-1; min-width:0; margin-top:.4rem; container-type:inline-size }
+.pairing summary { display:flex; align-items:center; gap:.65rem; cursor:pointer; padding:.45rem 0; min-height:2.5rem; color:var(--flame); font:600 .93rem/1.2 var(--f-text); list-style:none }
+.pairing summary::-webkit-details-marker { display:none }
+.pairing summary::after { content:''; border:solid currentColor; border-width:0 1.5px 1.5px 0; width:.45rem; height:.45rem; transform:translateY(-.1rem) rotate(45deg) }
+.pairing[open] summary::after { transform:translateY(.12rem) rotate(225deg) }
+.pairing__choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.45rem; padding:.15rem 0 .45rem }
+.pairing__choice { display:flex; gap:.5rem; text-align:left; align-items:center; padding:.6rem; border-radius:.9rem; border:1px solid var(--line); background:linear-gradient(115deg,#ffaa5120,#ffedc908); line-height:1.2; color:var(--bone); min-height:4.7rem; transition:background-color .2s,border-color .2s }
+.pairing__choice strong { display:block; font-size:.89rem; overflow-wrap:anywhere }
+.pairing__choice small { display:block; font:400 .73rem/1.25 var(--f-text); color:var(--bone-2); margin-top:.12rem }
+.pairing__choice:hover,.pairing__choice.is-selected { border-color:#ffa64b98; background-color:#ff8a2317 }
+.pairing__pic { background:url(../img/beilagen.webp) no-repeat; background-size:400% 300%; flex:0 0 2.85rem; aspect-ratio:1 }
+.pairing__cost { display:block; margin-top:.2rem; color:#ffbf78; font:500 .8rem/1.2 var(--f-text) }
+.pairing__plus { flex:none; margin-left:auto; background:#fff0df15; display:grid; place-items:center; min-width:1.6rem; height:1.6rem; border-radius:3rem; font-size:1.1rem }
+.is-selected .pairing__plus { background:var(--fire); color:var(--coal); font-size:.8rem; font-weight:700 }
+.pairing__undo { grid-column:1/-1; text-align:left; color:var(--copper-hi); padding:.6rem 0; font-size:.88rem; text-decoration:underline; text-underline-offset:.2em }
+.cart-closed .pairing { display:none }
+.done { max-height:calc(100svh - var(--top) - 2.5rem); overflow-y:auto; overscroll-behavior:contain }
+@media(min-width:700px){.dish .pairing{grid-column:2/-1}}
+@container(max-width:46rem){
+  .pairing__choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pairing__choice{position:relative; flex-direction:column; gap:.1rem; text-align:center; justify-content:flex-start; padding:.48rem .3rem .6rem}
+  .pairing__pic{width:3.1rem;flex-basis:3.1rem}
+  .pairing__plus{position:absolute; top:.45rem; right:.42rem}
+}
+@container(min-width:27rem) and (max-width:46rem){
+  .pairing__choices:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .line{grid-template-columns:minmax(0,1fr) auto; gap:.45rem}
+  .line__main{grid-column:1/-1;overflow-wrap:anywhere}
+  .line__qty{justify-self:start}
+  .order__body{padding-inline:1rem}
+  .cartpill{white-space:nowrap;gap:.45rem}
+}
+
 .order__note { margin-top: 1rem; font-size: .86rem; color: var(--smoke); }
 .order__sent { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: .8rem; background: rgba(37, 211, 102, .12); border: 1px solid rgba(37, 211, 102, .4); display: grid; gap: .5rem; }
 .order__sent h3 { font-size: 1.3rem; outline: none; }
@@ -779,8 +804,6 @@ html:has(.top:not(.is-hidden)) .karte-bar { top: var(--top); }
 .service-info {color:#ead9c6;font-size:.9rem;line-height:1.42;margin-bottom:1.3rem}
 [data-service-note] {margin:.3rem 0 .85rem;color:#ffc591;font-size:.9rem}
 [data-delivery] {margin:0 0 1rem}
-.order .upsell__list {display:flex;flex-wrap:wrap}
-.order .upsell__list li {flex:auto}
 @media(min-width:901px){
   .hero[data-hero] .chips {display:flex;flex-wrap:wrap;overflow:visible;min-height:6.25rem}
   .hero[data-hero] .chips__bar {display:none}

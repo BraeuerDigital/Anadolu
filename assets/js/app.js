@@ -2,7 +2,7 @@
 
 import { initTransitions, initHeader, initNavi, initReveal, initTilt, initMagnet, initCursor, initStory, initRail } from './ui.js';
 import { initHours } from './hours.js?v=ofen3';
-import { initOrder } from './order.js?v=ofen3';
+import { initOrder } from './order.js?v=beilage1';
 
 const page = document.documentElement.dataset.page;
 const safe = (name, fn) => { try { fn(); } catch (err) { console.error(`[anadolu] ${name}`, err); } };

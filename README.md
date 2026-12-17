@@ -24,3 +24,9 @@ Nach Änderungen an assets/data/site.json oder assets/data/menu.json mit Python 
   Nr. 54 fehlt auf der Karte (Lücke übernommen).
 - **Zusatzstoffe/Allergene:** Kürzel vom Flyer übernommen, wo lesbar. Wo nicht lesbar, steht „?“ mit Hinweis, im Laden zu fragen
   (`codes: null` in `menu.json`). Vom Inhaber prüfen lassen.
+
+## Empfehlungen pro Gericht
+
+In assets/data/menu.json legt upsell.categories die Empfehlungen je Kategorie fest. upsell.byNumber ersetzt diese Liste für ein einzelnes Gericht. Beide Pizzagrößen teilen sich dieselbe Liste. Burger wechseln über burgerWithFries zur passenden Kartennummer, der Aufpreis ist die Preisdifferenz. Dips sind eigenständige Portionen in upsell.dips. Ketchup und Mayonnaise zu je 0,50 € sowie Kennzeichnungen vor der endgültigen Freigabe mit dem Betrieb prüfen.
+
+Die Bilder in assets/img/beilagen.webp sind KI-Serviervorschläge. Die Reihenfolge steht in assets/js/pairings.js. Test mit Node ab Version 22.7 über `node tools/pairings.test.mjs`.

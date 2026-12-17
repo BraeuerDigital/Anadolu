@@ -1,4 +1,5 @@
 // Lokaler Merkzettel. Keine automatische Übermittlung.
+import { offersFor, changeBurger } from './pairings.js?v=beilage1';
 import { pickup } from './pickup.js';
 import { statusText } from './hours.js';
 import { reduced, money, escapeHtml } from './core.js';
@@ -27,26 +28,31 @@ const TRASH = '<svg class="i-trash" viewBox="0 0 24 24" aria-hidden="true"><g cl
 
 // Bezeichnung mit Nummer wie auf der Karte, Getränke mit Größe
 const labelOf = (it, size) => {
+  if (['13','14','15','16','17','18'].includes(it.no)) return `Nr. ${it.no} ${it.name} · ${it.desc}`;
   if (/^g/.test(String(it.no))) return `${it.name} ${it.desc}`.trim();
   const sz = size ? ` (${size})` : '';
   return `Nr. ${it.no} ${it.name}${sz}`;
 };
 
 async function loadCatalog() {
-  const url = new URL('../data/menu.json', import.meta.url);
+  const url = new URL('../data/menu.json?v=beilage1', import.meta.url);
   const res = await fetch(url);
   const data = await res.json();
   const map = new Map();
   for (const c of data.categories) {
     for (const it of c.items) {
+      const entry = { ...it, no:String(it.no), cat:c.name, category:c.id, pfand:it.pfand || 0 };
+      map.set(entry.no, {...entry, label:labelOf(it, it.family != null ? '30 cm' : '')});
       if (it.family != null) {
-        map.set(String(it.no), { no: String(it.no), label: labelOf(it, '30 cm'), price: it.price, pfand: 0, cat: c.name, category:c.id });
-        map.set(`${it.no}-40`, { no: `${it.no}-40`, label: labelOf(it, 'Familie 40 cm'), price: it.family, pfand: 0, cat: c.name, category:c.id });
-      } else map.set(String(it.no), { no: String(it.no), label: labelOf(it), price: it.price, pfand: it.pfand || 0, cat: c.name, category:c.id });
+        const no = entry.no + '-40';
+        map.set(no, {...entry, no, label:labelOf(it,'Familie 40 cm'), price:it.family});
+      }
     }
   }
-  const up = data.upsell || {};
-  return { map, upsell: { drinks: (up.drinks || []).map(String), extras: (up.extras || []).map(String) } };
+  for (const dip of data.upsell.dips) {
+    map.set(dip.no, {...dip, label:dip.name + ' (Portion)', category:'dips', cat:'Dips', pfand:0});
+  }
+  return { map, upsell:data.upsell };
 }
 
 export function initOrder() {
@@ -76,10 +82,10 @@ export function initOrder() {
   const phone = dlg.dataset.phone || '';
   const editBtn = $('[data-edit]');
   const closedEl = $('[data-closed]');
-  const upsellEl = $('[data-upsell]');
+  let inlineHost = null, inlineKey = '';
 
   let catalog = new Map();
-  let upsell = { drinks: [], extras: [] };
+  let upsell;
   const ready = loadCatalog().then((d) => { catalog = d.map; upsell = d.upsell; state.items = state.items.filter((it) => catalog.has(it.no)); sync(); }).catch(() => { /* ohne Katalog keine Bestellung */ });
 
   const saved = storage.read();
@@ -116,12 +122,13 @@ export function initOrder() {
     persist();
     sync();
     const n = totalQty();
-    live.textContent = `${d.label} hinzugefügt. ${n} ${n === 1 ? 'Gericht' : 'Gerichte'} im Korb.`;
+    live.textContent = `${d.label} hinzugefügt. ${n} Artikel im Korb.`;
     if (fromEl) {
       fromEl.classList.remove('is-pop');
       void fromEl.offsetWidth;
       fromEl.classList.add('is-pop');
       fly(fromEl);
+      revealExtras(fromEl.closest('.dish') || document.querySelector('[data-done]'), k);
     }
     return true;
   }
@@ -183,7 +190,7 @@ export function initOrder() {
       const cta = document.querySelector('[data-complete] span');
       if(cta) cta.textContent = available ? 'In den Korb' : 'Geschlossen';
       const hint=document.querySelector('[data-menu-intro]');
-      if(hint) hint.textContent = available ? 'Mit dem Plus legst du Gerichte in deinen Warenkorb. Die Nummern entsprechen der Karte im Laden.' : 'Schau dich gern um. Der Warenkorb ist während der Öffnungszeiten verfügbar.';
+      if(hint) hint.textContent = available ? 'Tippe auf das Plus, um ein Gericht in den Korb zu legen. Passende Extras kannst du direkt darunter auswählen.' : 'Schau dich gern um. Der Warenkorb ist während der Öffnungszeiten verfügbar.';
       if(!available) {
         if(dlg.open) { dlg.classList.remove('is-open'); dlg.close(); root.classList.remove('is-locked','order-open'); }
         document.dispatchEvent(new Event('anadolu:closed'));
@@ -239,6 +246,7 @@ export function initOrder() {
     if (openPrices()) notes.push(`Dazu ${openPrices() === 1 ? 'ein Gericht' : `${openPrices()} Gerichte`} mit „Preis folgt“. Den Preis bestätigen wir dir.`);
     openNote.hidden = !notes.length;
     openNote.textContent = notes.join(' ');
+    refreshInline();
     if (dlg.open) renderLines();
   }
 
@@ -285,51 +293,113 @@ export function initOrder() {
       const s = li.querySelector('.line__sum');
       s.textContent = lineSum(it);
       s.classList.toggle('is-tbd', priceOf(it) == null);
+      showExtras(li, it, i === 0);
     });
     const empty = state.items.length === 0;
     emptyEl.hidden = !empty;
     linesEl.hidden = empty;
     if (state.step === 1) nextBtn.disabled = empty;
-    renderUpsell();
   }
 
-  /* ---------- Vorschläge: Getränke, Pommes, Süßes ---------- */
-  function renderUpsell() {
+  /* Die Karte, der Konfigurator und jede Korbzeile verwenden dieselben Angebote. */
+  function showExtras(host, item, expanded = false) {
+    if (!host) return;
+    let box = host.querySelector('.pairing');
+    const d = item && dish(item.no);
+    if (!available || !d || !upsell) { box?.remove(); return; }
+    const options = offersFor(d, catalog, upsell);
+    const original = item.original && dish(item.original);
+    if (!options.length && !original) { box?.remove(); return; }
+    if (!box) {
+      box = document.createElement('details');
+      box.className = 'pairing';
+      box.innerHTML = '<summary></summary><div class="pairing__choices"></div>';
+      if (host.matches('[data-done]')) host.querySelector('.done__actions').before(box);
+      else host.append(box);
+      box.open = expanded;
+    }
+    box.dataset.source = keyOf(item);
     const qty = perDish();
-    const cats = new Set(state.items.map(it => dish(it.no)?.category));
-    const hasDrink = cats.has('getraenke') || cats.has('menue');
-    const hasFries = state.items.some(it=> /pommes|menü/i.test(dish(it.no)?.label || ''));
-    const kebap = ['drehspiess','duerum','falafel','lahmacun','koefte'].some(c=>cats.has(c));
-    const pizza = ['pizza','pasta','pide','calzone','rollo'].some(c=>cats.has(c));
-    const hasMain = [...cats].some(c=>!['getraenke','dessert'].includes(c));
-    if (!state.items.length || (!upsell.drinks.length && !upsell.extras.length)) { upsellEl.hidden = true; return; }
-    const group = (title, nos) => {
-      const items = nos.map((no) => dish(no)).filter(Boolean);
-      if (!items.length) return '';
-      return `<div class="upsell__group"><p class="upsell__title">${title}</p><ul class="upsell__list">${items.map((d) => {
-        const q = qty.get(d.no) || 0;
-        return `<li><button type="button" class="upsell__item${q ? ' is-in' : ''}" data-up="${d.no}" aria-label="${escapeHtml(d.label)} dazu${q ? `, schon ${q} drin` : ''}">`
-          + `<span class="upsell__name">${escapeHtml(d.label)}</span><span class="upsell__price">${d.price == null ? 'Preis folgt' : money.format(d.price)}${d.pfand ? ' + Pfand' : ''}</span>`
-          + `<span class="upsell__plus" aria-hidden="true">${q ? `${q}×` : '+'}</span></button></li>`;
-      }).join('')}</ul></div>`;
-    };
-    const suggestions = [];
-    if(hasMain && !hasDrink) suggestions.push(...(pizza ? ['g5','g6'] : ['g7','g6']));
-    if((kebap || cats.has('burger')) && !hasFries && !cats.has('menue')) suggestions.push('32');
-    if(hasMain && !cats.has('dessert')) suggestions.push(pizza ? '147' : '148');
-    const options = suggestions.filter(no=>!qty.has(no) && dish(no)?.price!=null).slice(0,3);
-    upsellEl.innerHTML = group(pizza ? 'Für deine Ofengerichte' : kebap ? 'Passt zu deiner Auswahl' : 'Dazu passt', options);
-    upsellEl.hidden = !options.length;
+    const summary = box.querySelector('summary');
+    const title = original ? 'Mit Pommes · Nr. ' + d.no : d.category === 'nuggets' || ['32','33'].includes(d.no)
+      ? 'Was darf dazu?' : d.category === 'menue' ? 'Noch etwas dazu?' : 'Passt gut dazu';
+    summary.textContent = title;
+    summary.setAttribute('aria-label', title + ' · ' + d.label);
+    const choices = box.querySelector('.pairing__choices');
+    let html = '';
+    if (original) {
+      html += '<button type="button" class="pairing__undo" data-extra="undo">Zurück zu Nr. ' +
+        escapeHtml(original.no) + ' ohne Pommes · −' + money.format(d.price - original.price) + '</button>';
+    }
+    for (const {item:extra, name, swap, price, picture} of options) {
+      const count = swap ? 0 : (qty.get(extra.no) || 0);
+      const detail = swap ? 'Wechsel zu Nr. ' + extra.no :
+        extra.category === 'getraenke' ? extra.desc : extra.no === '148' ? '2 Stück' : '';
+      const cost = '+' + money.format(price);
+      const deposit = extra.pfand ? ' + ' + money.format(extra.pfand) + ' Pfand' : '';
+      const label = [swap ? 'Einen Burger wechseln' : 'Hinzufügen', name, detail, cost + deposit,
+        count ? count + ' im Korb' : ''].filter(Boolean).join(' · ');
+      html += `<button class="pairing__choice${count ? ' is-selected' : ''}" type="button"
+        data-extra="${escapeHtml(extra.no)}" aria-label="${escapeHtml(label)}">
+        <span class="pairing__pic" aria-hidden="true" style="background-position:${picture%4*100/3}% ${Math.floor(picture/4)*50}%"></span>
+        <span><strong>${escapeHtml(name)}</strong>${detail ? '<small>' + escapeHtml(detail) + '</small>' : ''}
+        <span class="pairing__cost">${cost}${deposit ? '<small>' + deposit + '</small>' : ''}</span></span>
+        <span class="pairing__plus" aria-hidden="true">${count ? count + '×' : swap ? '⇄' : '+'}</span>
+      </button>`;
+    }
+    if (box._rendered !== html) {
+      const focused = choices.contains(document.activeElement) && document.activeElement.dataset.extra;
+      choices.innerHTML = html;
+      box._rendered = html;
+      if (focused) (choices.querySelector('[data-extra="' + CSS.escape(focused) + '"]') || summary).focus({preventScroll:true});
+    }
   }
-  upsellEl.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-up]');
-    if (!b) return;
-    const no = b.dataset.up;
-    await add(no);
-    (upsellEl.querySelector("[data-up]") || nextBtn).focus({preventScroll:true});
+
+  function refreshInline() {
+    if (!inlineHost) return;
+    const item = state.items.find(it => keyOf(it) === inlineKey);
+    showExtras(inlineHost, item, true);
+    if (!available || !item) inlineHost = null;
+  }
+
+  function revealExtras(host, key) {
+    if (inlineHost !== host) inlineHost?.querySelector('.pairing')?.remove();
+    inlineHost = host;
+    inlineKey = key;
+    refreshInline();
+    const box = host?.querySelector('.pairing');
+    if (!box) return;
+    box.open = true;
+    if (host.matches('.dish')) requestAnimationFrame(() => {
+      const bottom = box.getBoundingClientRect().bottom;
+      if (bottom > innerHeight - 98) window.scrollBy({top:bottom - innerHeight + 105, behavior:reduced?'instant':'smooth'});
+    });
+  }
+
+  document.addEventListener('click', async e => {
+    const button = e.target.closest('[data-extra]');
+    if (!button || !lock()) return;
+    const box = button.closest('.pairing');
+    const line = state.items.find(it => keyOf(it) === box.dataset.source);
+    if (!line) return;
+    const id = button.dataset.extra;
+    const undo = id === 'undo';
+    if (undo || upsell.burgerWithFries[line.no] === id) {
+      const target = changeBurger(state.items, line, upsell, undo);
+      if (!target) return;
+      if (inlineKey === keyOf(line)) inlineKey = keyOf(target);
+      persist(); sync();
+      live.textContent = 'Gewechselt zu ' + dish(target.no).label;
+      const panel = dlg.open ? linesEl.querySelector('[data-key="' + CSS.escape(keyOf(target)) + '"] .pairing')
+        : inlineHost?.querySelector('.pairing');
+      if (panel) { panel.open = true; panel.querySelector('summary').focus({preventScroll:true}); }
+    } else {
+      await add(id);
+    }
   });
 
   linesEl.addEventListener('click', (e) => {
+    if (e.target.closest('.pairing')) return;
     const li = e.target.closest('.line');
     if (!li) return;
     const it = state.items.find((x) => keyOf(x) === li.dataset.key);
@@ -383,7 +453,7 @@ export function initOrder() {
     });
     const op = openPrices();
     return [
-      '🥙 *Anadolu Kebap · ${method()}*',
+      `🥙 *Anadolu Kebap · ${method()}*`,
       `Merkzettel ${state.number}`,
       '',
       ...rows,

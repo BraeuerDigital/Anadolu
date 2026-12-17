@@ -208,7 +208,6 @@ def order_dialog(root, page):
         </fieldset>
         <p class="service-info" data-service-info>Zum Abholen in der Wilhelm-Schussen-Straße 20. Bitte telefonisch bestätigen lassen.</p>
         <ul class="lines" data-lines></ul>
-        <div class="upsell" data-upsell hidden></div>
         <div class="order__empty" data-empty hidden>
           {icon("bag", "order__empty-icon")}
           <p>Noch nichts drin. Tippe in der Speisekarte auf <b>+</b> bei deinem Gericht.</p>
